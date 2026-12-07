@@ -34,6 +34,7 @@ body
 	height: 100%;
 	display: block;
 	background: transparent;
+	touch-action: pinch-zoom; /* the browser must not pan, but may zoom the page if the application doesn't handle the pinch */
 }
 
 .window > .titleBar

@@ -64,6 +64,7 @@ protected:
 	bool match (char c);
 	bool match (CStringPtr string);
 	bool readString (TextBuffer& string, bool isKey = false);
+	bool readHexCodeUnit (uchar32& codeUnit);
 	bool readInteger (int64& value);
 	bool readNumber (CStringPtr id);
 	bool readObject (CStringPtr id);
@@ -71,6 +72,7 @@ protected:
 	bool readValue (CStringPtr id);
 	bool skipComment ();
 	static bool isDigit (char c);
+	static bool appendUTF8 (TextBuffer& string, uchar32 codePoint);
 
 	void onError (CStringPtr errorMessage);
 };

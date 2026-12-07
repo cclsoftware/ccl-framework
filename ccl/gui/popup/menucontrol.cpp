@@ -141,6 +141,7 @@ BEGIN_TYPELIB_MEMBERS (MenuControl)
 	ADD_TYPELIB_MEMBER_METRIC ("explicitrowheight")		///< row height (in points) is not determined by the iconsize and spacing anymore
 	ADD_TYPELIB_MEMBER_METRIC ("menuarrowwidth")		///< width (in points) of the arrow that indicates a sub menu
 	ADD_TYPELIB_MEMBER_METRIC ("checkmarkwidth")		///< width (in points) used to draw the checkmark icon
+	ADD_TYPELIB_MEMBER_METRIC ("alignviewitems")		///< indent view items by the space that the check mark or icon column adds to the titles of regular items
 END_TYPELIB_MEMBERS (MenuControl)
 
 DEFINE_IID_ (IMenuControl, 0xd1785e53, 0xee72, 0x4b73, 0x8f, 0x90, 0xf9, 0x5f, 0x88, 0xf0, 0x96, 0xf8)
@@ -182,8 +183,10 @@ MenuItemPainter::MenuItemPainter ()
   valueWidthLimit (180),
   fixedSubMenuWidth (0),
   checkMarkNeeded (false),
+  iconSpaceNeeded (false),
   markupPainter (nullptr),
-  fitIconSize (false)
+  fitIconSize (false),
+  alignViewItems (false)
 {
 	Theme& theme = FrameworkTheme::instance ();
 	font = theme.getThemeFont (ThemeElements::kMenuFont);
@@ -250,6 +253,7 @@ void MenuItemPainter::updateStyle (const IVisualStyle& visualStyle)
 	checkMarkWidth = visualStyle.getMetric<Coord> ("checkmarkwidth", checkMarkWidth);
 	fixedSubMenuWidth = visualStyle.getMetric<Coord> ("fixedsubmenuwidth", fixedSubMenuWidth);
 	fitIconSize = visualStyle.getMetric<bool> ("fitIconSize", fitIconSize);
+	alignViewItems = visualStyle.getMetric<bool> ("alignviewitems", alignViewItems);
 
 	if(visualStyle.getMetric<int> ("markup", 0) > 0)
 	{
@@ -406,6 +410,34 @@ void MenuItemPainter::recalc (const Menu& menu)
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
 
+Coord MenuItemPainter::getTitlePosition (MenuVariant variant) const
+{
+	Coord left = segmentMargin;
+	if(checkMarkNeeded)
+		left += checkMarkWidth + spacing;
+
+	if(iconSpaceNeeded)
+		left += getIconSize (variant);
+
+	left += segmentSpacing;
+	if(!checkMarkNeeded && !iconSpaceNeeded)
+		left += segmentSpacing;
+	return left;
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
+
+Coord MenuItemPainter::getViewItemIndent () const
+{
+	if(!alignViewItems ||(!checkMarkNeeded && !iconSpaceNeeded))
+		return 0;
+
+	// titles of regular items start further right than without check mark or icon
+	return getTitlePosition (kNormal) - (segmentMargin + 2 * segmentSpacing);
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
+
 void MenuItemPainter::getItemMetrics (ItemMetrics& metrics, const MenuItem& item) const
 {
 	ItemType type = getItemType (item);
@@ -420,18 +452,10 @@ void MenuItemPainter::getItemMetrics (ItemMetrics& metrics, const MenuItem& item
 		left += checkMarkWidth + spacing;
 
 	metrics.iconPos = left;
+	metrics.iconWidth = iconSpaceNeeded ? getIconSize (variant) : 0;
 
-	Coord iconWidth = 0;
-	if(iconSpaceNeeded)
-		iconWidth = getIconSize (variant);
-
-	metrics.iconWidth = iconWidth;
-	left += iconWidth;
-	left += segmentSpacing;
-	if(!checkMarkNeeded && !iconSpaceNeeded)
-		left += segmentSpacing;
-
-	metrics.titlePos = left;
+	metrics.titlePos = getTitlePosition (variant);
+	left = metrics.titlePos;
 
 	left += maxTitleWidth;
 	left += segmentSpacing;
@@ -1281,6 +1305,29 @@ MenuControl::ItemButton* MenuControl::ClientView::createItemButton (MenuItem* it
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
 
+Coord MenuControl::ClientView::getViewIndent (View* view) const
+{
+	ForEachMenuItem (*menu, item)
+		auto viewItem = ccl_cast<ExtendedMenu::ViewItem> (item);
+		if(viewItem && unknown_cast<View> (viewItem->getView ()) == view)
+			return painter->getViewItemIndent ();
+	EndFor
+	return 0;
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
+
+Coord MenuControl::ClientView::getViewWidth (View* view) const
+{
+	// width before updateSize shrank the view by the indent (an indented view sits right of the margin)
+	Coord indent = getViewIndent (view);
+	if(indent > 0 && view->getSize ().left > margin)
+		return view->getWidth () + indent;
+	return view->getWidth ();
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
+
 Menu* MenuControl::ClientView::getMenu () const
 {
 	return menu;
@@ -1543,9 +1590,10 @@ void MenuControl::ClientView::updateSize ()
 			button->autoSize ();
 		}
 
-		if(view->getWidth () > totalWidth)
-			totalWidth = view->getWidth ();
-	
+		Coord viewWidth = getViewWidth (view);
+		if(viewWidth > totalWidth)
+			totalWidth = viewWidth;
+
 		top += view->getHeight ();
 		itemIndex++;
 	EndFor
@@ -1589,15 +1637,16 @@ void MenuControl::ClientView::updateSize ()
 	itemIndex = 0;
 	ForEachViewFast (*this, view)
 		Rect r (view->getSize ());
-		r.setWidth (totalWidth);
-	
+		Coord indent = getViewIndent (view);
+		r.setWidth (totalWidth - indent);
+
 		if(pageBreakIndex == itemIndex)
 		{
 			left += totalWidth + spacing;
 			top = topMargin;
 		}
-	
-		r.moveTo (Point (left, top));
+
+		r.moveTo (Point (left + indent, top));
 		view->setSize (r);
 
 		totalSize.join (r);
@@ -2596,9 +2645,10 @@ void CompactMenuControl::ClientView::updateSize ()
 			view->setSize (size);
 		}
 
-		if(view->getWidth () > totalWidth)
-			totalWidth = view->getWidth ();
-	
+		Coord viewWidth = getViewWidth (view);
+		if(viewWidth > totalWidth)
+			totalWidth = viewWidth;
+
 		top += view->getHeight ();
 		isFirstView = false;
 	EndFor
@@ -2609,8 +2659,9 @@ void CompactMenuControl::ClientView::updateSize ()
 	top = topMargin;
 	ForEachViewFast (*this, view)
 		Rect r (view->getSize ());
-		r.setWidth (totalWidth);
-		r.moveTo (Point (margin, top));
+		Coord indent = getViewIndent (view);
+		r.setWidth (totalWidth - indent);
+		r.moveTo (Point (margin + indent, top));
 		view->setSize (r);
 
 		totalSize.join (r);

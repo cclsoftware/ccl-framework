@@ -23,6 +23,7 @@ INPUT                  = ../../../../ccl/public \
 						 ../../../../core/public \
 						 ../../../../ccl/base \
 						 ../../../../ccl/app \
+						 ../../../../ccl/extras/audio \
 						 {{ config.doxy_common_path }}/coredocshared.h \
                          ccldoc.h 
 

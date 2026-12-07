@@ -499,11 +499,6 @@ msgctxt "Command"
 msgid "Keyboard Shortcuts"
 msgstr "キーボードショートカット"
 
-#: application.cpp
-msgctxt "Command"
-msgid "Legal Information"
-msgstr "法的情報"
-
 #: presets/presettrader.cpp
 msgctxt "Command"
 msgid "Load Preset File"
@@ -2246,6 +2241,10 @@ msgstr "変更は $APPNAME の次回起動時に適用されます。"
 #~ msgctxt "Browser"
 #~ msgid "Show in Finder"
 #~ msgstr "Finderに表示"
+
+#~ msgctxt "Command"
+#~ msgid "Legal Information"
+#~ msgstr "法的情報"
 
 #~ msgctxt "Command"
 #~ msgid "Replace Preset"

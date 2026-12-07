@@ -64,6 +64,7 @@ protected:
 
 	#if LEGACY_STYLES_SUPPORTED
 	void applyLegacyContrastColors (RenderAtom& atom, const LegacyStyleID::ContrastColorIDs& ids); ///< a legacy contrast color defined by the visual style replaces the one of the atom
+	void applyLegacyFontSizeLimits (RenderAtom& atom); ///< a legacy font size limit defined by the visual style replaces the one of the atom
 	#endif
 
 private:

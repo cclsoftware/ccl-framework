@@ -36,7 +36,7 @@ class D2DPathGeometry: public NativeGraphicsPath,
 public:
 	DECLARE_CLASS (D2DPathGeometry, NativeGraphicsPath)
 
-	D2DPathGeometry (TypeHint type = IGraphicsPath::kPaintPath);
+	D2DPathGeometry ();
 	~D2DPathGeometry ();
 
 	ID2D1PathGeometry* getID2D1Path ();
@@ -63,7 +63,6 @@ public:
 	void CCL_API setFillMode (FillMode fillMode) override;
 
 private:	
-	TypeHint type;
 	ComPtr<ID2D1PathGeometry> pathGeometry;
 	ComPtr<ID2D1GeometrySink> sink;
 	bool wasOpen;

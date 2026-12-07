@@ -1,4 +1,4 @@
-﻿//************************************************************************************************
+//************************************************************************************************
 //
 // This file is part of Crystal Class Library (R)
 // Copyright (c) 2026 CCL Software Licensing GmbH.
@@ -27,6 +27,9 @@
 #include "core/extras/audio/coreaudiometerballistics.h"
 
 namespace CCL {
+
+/** \addtogroup ccl_audio
+@{ */
 
 using Core::AudioMeterBallistics;
 
@@ -162,6 +165,8 @@ protected:
 	void signalDataChanged ();
 	void signalSettingsChanged ();
 };
+
+/** @} */
 
 } // namespace CCL
 

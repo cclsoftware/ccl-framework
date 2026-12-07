@@ -101,7 +101,12 @@ bool Native3DTexture2D::create (IBitmap* bitmap, TextureFlags3D flags)
 	if(locker.result != kResultOk)
 		return false;
 
-	return create (locker.data.width, locker.data.height, locker.data.rowBytes, kB8G8R8A8_UNORM, flags, locker.data.scan0);
+	#if (CORE_BITMAP_PLATFORM_FORMAT == CORE_BITMAP_FORMAT_RGBA)
+	DataFormat3D format = kR8G8B8A8_UNORM;
+	#else
+	DataFormat3D format = kB8G8R8A8_UNORM;
+	#endif
+	return create (locker.data.width, locker.data.height, locker.data.rowBytes, format, flags, locker.data.scan0);
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////

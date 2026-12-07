@@ -25,6 +25,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 //************************************************************************************************
 // AudioCallbackContext
 /**	Context information for one audio callback. */
@@ -62,6 +65,8 @@ interface IAudioProcessCallback: IUnknown
 #ifdef _CCL_AUDIO_IID_SYMBOLS_ENABLED_
 DEFINE_IID (IAudioProcessCallback, 0x81919b98, 0xf5a5, 0x4405, 0xbc, 0x51, 0xd5, 0x75, 0xd7, 0x97, 0x27, 0xd7)
 #endif
+
+/** @} */
 
 } // namespace CCL
 

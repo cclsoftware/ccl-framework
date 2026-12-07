@@ -985,9 +985,8 @@ void CCL_API ModalProgressDialog::run ()
 	if(IProgressNotify* p = getGlobalIndicator ())
 		p->beginProgress ();
 
-	updateAnimated (); // set indeterminate state
-
 	ScopedVar<Window*> dialogScope (this->window, &dialog);
+	updateAnimated (); // set indeterminate state
 	dialog.showModal ();
 
 	// feed global
@@ -1027,7 +1026,8 @@ void CCL_API ModalProgressDialog::updateProgress (const State& state)
 
 	// (avoid base class behavior here!)
 
-	// feed global
-	if(IProgressNotify* p = getGlobalIndicator ())
-		p->updateProgress (state);
+	// feed global only while running, the dialog might be updated before or closed without running
+	if(window)
+		if(IProgressNotify* p = getGlobalIndicator ())
+			p->updateProgress (state);
 }

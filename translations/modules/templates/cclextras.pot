@@ -469,6 +469,11 @@ msgctxt "Extensions"
 msgid "No updates found for your Extensions."
 msgstr ""
 
+#: ./audio/runtime/audiodevicesetup.cpp
+msgctxt "Audio"
+msgid "None"
+msgstr ""
+
 #: ./packages/unifiedpackageaction.cpp
 msgctxt "PackageActions"
 msgid "Not Installed"

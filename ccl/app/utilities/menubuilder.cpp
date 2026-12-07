@@ -22,6 +22,7 @@
 
 #include "ccl/base/message.h"
 
+#include "ccl/public/gui/graphics/iimage.h"
 #include "ccl/public/gui/framework/iview.h"
 #include "ccl/public/gui/framework/itheme.h"
 #include "ccl/public/gui/iparameter.h"
@@ -123,7 +124,7 @@ IMenuItem* MenuBuilder::addViewItem (StringID formName, IAttributeList* argument
 void MenuBuilder::setItemIcon (IMenuItem* menuItem, StringID iconName)
 {
 	IImage* icon = getTheme ()->getImage (iconName);
-	menuItem->setItemAttribute (IMenuItem::kItemIcon, icon);
+	menuItem->setItemAttribute (IMenuItem::kItemIcon, Variant (static_cast<IUnknown*> (icon)));
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////

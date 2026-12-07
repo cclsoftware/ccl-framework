@@ -25,6 +25,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 //************************************************************************************************
 // AudioProcessorBase
 //************************************************************************************************
@@ -63,6 +66,8 @@ protected:
 	virtual void onActiveChanged (bool state) {}
 	virtual void onProcessingChanged (bool state) {}
 };
+
+/** @} */
 
 } // namespace CCL
 

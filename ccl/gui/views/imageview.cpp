@@ -705,8 +705,9 @@ void ImageView::draw (const UpdateRgn& updateRgn)
 		if(image && !growImageAllowed && backgroundAtom.isContentFit ())
 		{
 			// if the image is not allowed to grow but the content size is larger than the image in both dimensions,
-			// set the atom size to the image size so that it can't grow
-			RectF imageSize (image->getSizeF ());
+			// set the atom size to the size of the best matching image resolution so that it can't grow
+			Image* sizeImage = ImageResolutionSelector::selectImage (image, dst.getSize ());
+			RectF imageSize ((sizeImage ? sizeImage : image)->getSizeF ());
 			CoordF xSpace = dstF.getWidth () - imageSize.getWidth ();
 			CoordF ySpace = dstF.getHeight () - imageSize.getHeight ();
 			if(xSpace > 0.f && ySpace > 0.f)

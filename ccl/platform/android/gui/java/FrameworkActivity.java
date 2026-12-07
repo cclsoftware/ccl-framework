@@ -23,6 +23,7 @@ import dev.ccl.core.Logger;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.window.*;
 import android.view.*;
 import android.graphics.*;
 import android.os.Bundle;
@@ -249,6 +250,16 @@ public class FrameworkActivity extends Activity
 		getWindow ().setBackgroundDrawable (null);
 
 		super.onCreate (savedInstanceState);
+
+		// use OnBackInvokedCallback with API level 33+; with target SDK 36+, Android 16 no longer calls onBackPressed()
+		if(Build.VERSION.SDK_INT >= 33)
+		{
+			getOnBackInvokedDispatcher ().registerOnBackInvokedCallback (OnBackInvokedDispatcher.PRIORITY_DEFAULT, new OnBackInvokedCallback ()
+			{
+				@Override
+				public void onBackInvoked () { onBackPressed (); }
+			});
+		}
 
 		requestWindowFeature (Window.FEATURE_NO_TITLE); // remove titlebar
 

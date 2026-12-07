@@ -29,6 +29,9 @@
 #include "ccl/public/audio/iaudiograph.h"
 
 namespace CCL {
+
+/** \addtogroup ccl_audio
+@{ */
 	
 interface IStream;
 
@@ -262,6 +265,8 @@ inline bool AudioCodecDesc::canEncode () const
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
+
+/** @} */
 
 } // namespace CCL
 

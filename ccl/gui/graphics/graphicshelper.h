@@ -81,7 +81,7 @@ public:
 	IUIValue* CCL_API Factory_createValue () override;
 	IImage* CCL_API Factory_createFilmstrip (IImage* sourceImage, StringID frames) override;
 	IImage* CCL_API Factory_createImagePart (IImage* sourceImage, RectRef partRect) override;
-	IImage* CCL_API Factory_createMultiImage (IImage* images[], CString frameNames[], int count) override;
+	IImage* CCL_API Factory_createMultiImage (IImage* images[], CString frameNames[], int count, IImage::ImageType type) override;
 	IImage* CCL_API Factory_createMultiResolutionBitmap (IImage* bitmaps[], float scaleFactors[], int count) override;
 
 	CLASS_INTERFACE (IGraphicsHelper, Object)

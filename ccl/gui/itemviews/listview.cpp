@@ -1770,7 +1770,7 @@ void ListView::drawItem (GraphicsPort& port, const Rect& rect, int index, const 
 	};
 	if(IImage* icon = getIcon (itemIndex))
 	{
-		bool scaleDown = (listStyle.isIconSetHalfSize () && (icon->getType () == IImage::kMultiple));
+		bool scaleDown = (listStyle.isIconSetHalfSize () && (icon->getType () == IImage::kMultiResolution));
 		if(scaleDown)
 			dataRect.contract (dataRect.getWidth () / 4);
 

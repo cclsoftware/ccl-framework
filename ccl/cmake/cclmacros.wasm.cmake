@@ -1,5 +1,5 @@
-find_program (glslc_executable NAMES glslc HINTS Vulkan::glslc "${REPOSITORY_TOOLS_DIR}/bin/linux")
-find_program (spirv_cross_executable NAMES spirv-cross HINTS Vulkan::SPIRV-Tools "${REPOSITORY_TOOLS_DIR}/bin/linux")
+find_program (glslc_executable NAMES glslc HINTS Vulkan::glslc "${CCL_TOOLS_DIR}/bin/${VENDOR_HOST_PLATFORM}" "${CCL_TOOLS_DIR}/bin/${VENDOR_HOST_PLATFORM}/vulkan")
+find_program (spirv_cross_executable NAMES spirv-cross HINTS Vulkan::SPIRV-Tools "${CCL_TOOLS_DIR}/bin/${VENDOR_HOST_PLATFORM}" "${CCL_TOOLS_DIR}/bin/${VENDOR_HOST_PLATFORM}/vulkan")
 find_program (sed NAMES sed)
 
 # Configure a plug-in library target
@@ -41,10 +41,12 @@ macro (ccl_add_shader_resource target source)
 			DEPENDS "${source}"
 			DEPFILE "${preprocessed_dependency_file}"
 			COMMAND "${glslc_executable}" -E -I "${CCL_DIR}/.." -MD -MF "${preprocessed_dependency_file}" -MT "${preprocessed_shader}" -DVULKAN_SHADER=0 -o "${preprocessed_shader}" "${source}"
-			COMMAND ${sed} -i "${sed_quotes}s/#version 310 es/#version 300 es/g${sed_quotes}" ${preprocessed_shader}
-			COMMAND ${sed} -i "${sed_quotes}s/layout *(location = .)//g${sed_quotes}" ${preprocessed_shader}
-			COMMAND ${sed} -i "${sed_quotes}/#line.*/d${sed_quotes}" ${preprocessed_shader}
-			COMMAND ${sed} -i "${sed_quotes}/#extension GL_GOOGLE_include_directive.*/d${sed_quotes}" ${preprocessed_shader}
+			# use "-i.bak" (no space) for in-place editing, which works with both GNU and BSD (macOS) sed
+			COMMAND ${sed} -i.bak "${sed_quotes}s/#version 310 es/#version 300 es/g${sed_quotes}" ${preprocessed_shader}
+			COMMAND ${sed} -i.bak "${sed_quotes}s/layout *(location = .)//g${sed_quotes}" ${preprocessed_shader}
+			COMMAND ${sed} -i.bak "${sed_quotes}/#line.*/d${sed_quotes}" ${preprocessed_shader}
+			COMMAND ${sed} -i.bak "${sed_quotes}/#extension GL_GOOGLE_include_directive.*/d${sed_quotes}" ${preprocessed_shader}
+			COMMAND ${CMAKE_COMMAND} -E rm -f "${preprocessed_shader}.bak"
 		)
 		ccl_add_resources (${target} "${preprocessed_shader}" ${ARGN})
 		if (spirv_cross_executable)

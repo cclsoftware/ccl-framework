@@ -24,6 +24,10 @@
 #include "ccl/public/text/cclstring.h"
 
 namespace CCL {
+
+/** \addtogroup ccl_audio
+@{ */
+
 namespace Format {
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -256,6 +260,9 @@ public:
 };
 
 } // namespace Format
+
+/** @} */
+
 } // namespace CCL
 
 #endif // _ccl_audioformatter_h

@@ -32,9 +32,8 @@ DEFINE_CLASS_HIDDEN (D2DPathGeometry, NativeGraphicsPath)
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
 
-D2DPathGeometry::D2DPathGeometry (TypeHint type)
-: type (type),
-  wasOpen (false),
+D2DPathGeometry::D2DPathGeometry ()
+: wasOpen (false),
   figureStarted (false),
   rebuildNeeded (false),
   fillMode (D2D1_FILL_MODE_WINDING) // (this is the default on other platforms and in SVG)
@@ -242,7 +241,7 @@ void CCL_API D2DPathGeometry::startFigure (PointFRef p)
 		closeFigure ();
 
 		currentPos = p;
-		sink->BeginFigure (D2DInterop::fromCCL (p), type == kPaintPath ? D2D1_FIGURE_BEGIN_FILLED : D2D1_FIGURE_BEGIN_HOLLOW);
+		sink->BeginFigure (D2DInterop::fromCCL (p), D2D1_FIGURE_BEGIN_FILLED);
 		figureStarted = true;
 	}
 }

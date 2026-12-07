@@ -1,4 +1,4 @@
-﻿//************************************************************************************************
+//************************************************************************************************
 //
 // This file is part of Crystal Class Library (R)
 // Copyright (c) 2026 CCL Software Licensing GmbH.
@@ -25,6 +25,9 @@
 #include "ccl/extras/audio/waveform/audiowaveform.h"
 
 namespace CCL {
+
+/** \addtogroup ccl_audio
+@{ */
 
 //************************************************************************************************
 // AudioPlayerComponent
@@ -64,6 +67,8 @@ protected:
 	AutoPtr<AudioWaveform> waveform;
 	SharedPtr<IAudioTransport> transport;
 };
+
+/** @} */
 
 } // namespace CCL
 

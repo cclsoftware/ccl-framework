@@ -145,7 +145,7 @@ NativeWindowRenderTarget* Direct2DEngine::createRenderTarget (Window* window)
 
 NativeGraphicsPath* Direct2DEngine::createPath (IGraphicsPath::TypeHint type)
 {
-	return NEW D2DPathGeometry (type);
+	return NEW D2DPathGeometry;
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////

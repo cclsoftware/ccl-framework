@@ -50,7 +50,7 @@ To explore CCL in action, check out the [CCL Demo](https://github.com/cclsoftwar
 
 ## More Information
 
-- [CCL Website](https://ccl.dev)
+- [Website](https://ccl.dev)
 - [Documentation](https://cclsoftware.github.io/ccl-documentation/)
 - [Contributing](CONTRIBUTING.md)
 - [Third-party Dependencies](DEPENDENCIES.md)

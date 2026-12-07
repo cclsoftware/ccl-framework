@@ -103,8 +103,8 @@ install (FILES
 )
 
 file (WRITE ${CMAKE_CURRENT_BINARY_DIR}/cclextras-stores.android.cmake "
-	ccl_add_gradle_dependency (cclextras-stores \"com.android.billingclient:billing:6.1.0\" TRANSITIVE)
-	ccl_add_gradle_dependency (cclextras-stores \"com.amazon.device:amazon-appstore-sdk:3.0.4\" TRANSITIVE)
+	ccl_add_gradle_dependency (cclextras-stores \"com.android.billingclient:billing:8.0.0\" TRANSITIVE)
+	ccl_add_gradle_dependency (cclextras-stores \"com.amazon.device:amazon-appstore-sdk:3.0.7\" TRANSITIVE)
 	ccl_add_gradle_dependency (cclextras-stores \"\${CCL_LIBRARY_DIR}/android-java/cclextrasstores.aar\")
 
 	set_target_properties (cclextras-stores PROPERTIES IMPORTED_LOCATION \"\${CCL_LIBRARY_DIR}/android-\${VENDOR_TARGET_ARCHITECTURE}/libcclextras-stores.a\")

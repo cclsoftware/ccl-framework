@@ -23,6 +23,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 //************************************************************************************************
 // Audio Parameter Identifiers from CCL Audio Service Components
 //************************************************************************************************
@@ -64,6 +67,8 @@ namespace AudioParamID
 		const CStringPtr kSeed = "seed";
 	}
 }
+
+/** @} */
 
 } // namespace CCL
 

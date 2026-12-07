@@ -64,6 +64,7 @@ namespace ThemeElements
 		kTooltipTextColor,			///< tooltip text color
 		kListViewBackColor,			///< color for listview background
 		kPushButtonTextColor,		///< text color for buttons
+		kLabelTextColor,			///< text color for labels
 		kNumColors
 	};
 	
@@ -184,6 +185,7 @@ namespace ThemeNames
 	DEFINE_STRINGID (kLeft, "left")
 	DEFINE_STRINGID (kMiddle, "middle")
 	DEFINE_STRINGID (kRight, "right")
+	DEFINE_STRINGID (kTransparent, "transparent")
 	DEFINE_STRINGID (kMenu, "menu")
 
 	DEFINE_STRINGID (kStandard, "Standard")

@@ -91,6 +91,7 @@ public:
 	PROPERTY_SHARED_AUTO (IImage, menuArrowIcon, MenuArrowIcon)
 	PROPERTY_SHARED_AUTO (IImage, closeIcon, CloseIcon)
 	PROPERTY_BOOL (fitIconSize, FitIconSize)
+	PROPERTY_BOOL (alignViewItems, AlignViewItems)
 
 	void updateStyle (const IVisualStyle& visualStyle);
 
@@ -110,6 +111,7 @@ public:
 	MenuVariant getMenuVariant (const MenuItem& item) const;
 
 	Rect getItemSize (const MenuItem& item) const;
+	Coord getViewItemIndent () const;
 	Rect getBackButtonSize (RectRef itemSize) const;
 
 	void drawItem (IGraphics& graphics, RectRef itemSize, const MenuItem& item, int state, bool parentOfCurrentSubMenu) const;
@@ -120,6 +122,7 @@ protected:
 	MarkupPainter* markupPainter;
 
 	Coord getIconSize (MenuVariant variant) const;
+	Coord getTitlePosition (MenuVariant variant) const;
 	Coord getItemHeight (MenuVariant variant, ItemType type, const MenuItem& item) const;
 
 	struct ItemMetrics
@@ -298,7 +301,9 @@ public:
 
 protected:
 	virtual ItemButton* createItemButton (MenuItem* item);
-	
+	Coord getViewIndent (View* view) const;
+	Coord getViewWidth (View* view) const;
+
 	SharedPtr<Menu> menu;
 	AutoPtr<MenuItemPainter> painter;
 	SharedPtr<ItemButton> currentItem;

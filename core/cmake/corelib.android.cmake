@@ -6,6 +6,8 @@ ccl_list_append_once (corelib_api_headers
 	${corelib_DIR}/platform/android/coresslcontext.android.h
 	${corelib_DIR}/platform/android/corethread.android.h
 
+	${corelib_DIR}/platform/linux/coresocket.linux.h
+
 	${corelib_DIR}/platform/shared/posix/coreatomic.posix.h
 	${corelib_DIR}/platform/shared/posix/coreatomicstack.posix.h
 	${corelib_DIR}/platform/shared/posix/coredynamiclibrary.posix.h
@@ -37,7 +39,12 @@ ccl_list_append_once (corelib_platform_sources
 	${corelib_DIR}/platform/shared/jni/corejniclass.cpp
 	${corelib_DIR}/platform/shared/jni/corejniclassdefs.cpp
 	${corelib_DIR}/platform/shared/jni/corejnihelper.cpp
+
 	${corelib_DIR}/platform/shared/coreplatformthread.cpp
+)
+
+ccl_list_append_once (corelib_linux_sources
+	${corelib_DIR}/platform/linux/coresocket.linux.cpp
 )
 
 ccl_list_append_once (corelib_android_sources
@@ -61,10 +68,11 @@ ccl_list_append_once (corelib_android_jnionload_sources
 )
 
 source_group (TREE ${corelib_DIR}/platform/shared PREFIX "source\\platform" FILES ${corelib_platform_sources})
+source_group (TREE ${corelib_DIR}/platform/linux PREFIX "source\\platform\\android" FILES ${corelib_linux_sources})
 source_group (TREE ${corelib_DIR}/platform/android PREFIX "source\\platform\\android" FILES ${corelib_android_sources})
 source_group (TREE ${corelib_DIR}/platform/android/java PREFIX "source\\platform\\android\\java" FILES ${corelib_java_sources})
 
-list (APPEND corelib_sources ${corelib_platform_sources} ${corelib_android_sources} ${corelib_java_sources})
+list (APPEND corelib_sources ${corelib_platform_sources} ${corelib_linux_sources} ${corelib_android_sources} ${corelib_java_sources})
 
 ccl_check_imported (corelib imported)
 if (NOT imported)

@@ -23,7 +23,6 @@
 
 #include "ccl/gui/theme/renderer/buttonrenderer.h"
 #include "ccl/gui/touch/touchhandler.h"
-#include "ccl/gui/graphics/imaging/multiimage.h"
 #include "ccl/gui/layout/layoutprimitives.h"
 #include "ccl/gui/popup/popupselector.h"
 #include "ccl/gui/commands.h"
@@ -1038,6 +1037,8 @@ void Button::getStyleConditions (StyleConditionContext& conditions) const
 	conditions.setCondition (ThemeNames::kMiddle, style.isCommonStyle (Styles::kMiddle));
 	conditions.setCondition (ThemeNames::kRight, style.isCommonStyle (Styles::kRight));
 
+	conditions.setCondition (ThemeNames::kTransparent, style.isCommonStyle (Styles::kTransparent));
+
 	SuperClass::getStyleConditions (conditions);
 }
 
@@ -1514,13 +1515,7 @@ ThemeRenderer* ToolButton::getRenderer ()
 
 void ToolButton::draw (const UpdateRgn& updateRgn)
 {
-	SharedPtr<IImage> savedIcon (icon);
-	if(savedIcon)
-		icon = ImageResolutionSelector::selectImage (savedIcon, getSize ().getSize ());
-	else
-		icon = nullptr;  // prevent drawing the icon twice
 	Toggle::draw (updateRgn);
-	icon = savedIcon;
 
 	if(modeParam)
 	{

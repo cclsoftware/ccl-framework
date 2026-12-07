@@ -18,29 +18,6 @@
 
 #include "coresocket.android.h"
 
-namespace Core {
-namespace Platform {
-
-//************************************************************************************************
-// SocketSets
-//************************************************************************************************
-
-namespace SocketSets
-{
-	fd_set* toFdSet (ISocketIDSet* set)
-	{
-		return set ? static_cast<SocketIDSet*> (set)->getSet () : 0;
-	}
-
-	int select (SocketID highestSocket, ISocketIDSet* readList, ISocketIDSet* writeList, ISocketIDSet* errorList, int timeout_ms)
-	{
-		return PosixSocketSets::select (highestSocket, toFdSet (readList), toFdSet (writeList), toFdSet (errorList), timeout_ms);
-	}
-}
-
-} // namespace Platform
-} // namespace Core
-
 using namespace Core;
 using namespace Sockets;
 using namespace Platform;
@@ -50,13 +27,13 @@ using namespace Platform;
 //************************************************************************************************
 
 AndroidSocket::AndroidSocket (SocketID socket)
-: PosixSocket (socket)
+: LinuxSocket (socket)
 {}
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
 
 AndroidSocket::AndroidSocket (AddressFamily addressFamily, SocketType type, ProtocolType protocol)
-: PosixSocket (addressFamily, type, protocol)
+: LinuxSocket (addressFamily, type, protocol)
 {}
 
 //////////////////////////////////////////////////////////////////////////////////////////////////

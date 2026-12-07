@@ -1233,7 +1233,7 @@ bool ImageElement::loadImage (SkinModel& model)
 		}
 		else if(url.isEmpty ())
 		{
-			MultiImage* multiImage = NEW MultiImage;
+			MultiImage* multiImage = NEW MultiImage (Image::kMultiFrame);
 			ForEach (*this, Element, e)
 				if(ImageElement* imageElement = ccl_cast<ImageElement> (e))
 				{
@@ -1512,7 +1512,7 @@ bool IconSetElement::loadImage (SkinModel& model)
 		makeSkinUrl (iconFolder, url);
 		if(System::GetFileSystem ().fileExists (iconFolder))
 		{
-			image = NEW MultiImage;
+			image = NEW MultiImage (Image::kMultiResolution);
 			bool allFrames = frames == "all";
 			
 			int sizeCount = allFrames ? IconSetFormat::kIconSizesAll : IconSetFormat::kIconSizesMin;

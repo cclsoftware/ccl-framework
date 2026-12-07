@@ -68,7 +68,7 @@ protected:
 	SSLResult initialize ();
 	void cleanup ();
 	bool flush (int result);
-	int flushWrite ();
+	int flushWrite (SSLResult* socketResult = nullptr);
 	int flushRead ();
 };
 

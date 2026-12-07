@@ -1,7 +1,7 @@
 //************************************************************************************************
 //
 // This file is part of Crystal Class Library (R)
-// Copyright (c) 2025 CCL Software Licensing GmbH.
+// Copyright (c) 2026 CCL Software Licensing GmbH.
 // All Rights Reserved.
 //
 // Licensed for use under either:
@@ -161,6 +161,20 @@ void AndroidVulkanRenderTarget::createCommandBuffers ()
 	createInfo.commandBufferCount = uint32 (commandBuffers.count ());
 
 	vkAllocateCommandBuffers (device, &createInfo, commandBuffers);
+
+	// create fences for each command buffer
+	commandBufferFences.setCount (commandBuffers.count ());
+	commandBufferFences.zeroFill ();
+
+	VkFenceCreateInfo fenceCreateInfo {};
+	fenceCreateInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+	fenceCreateInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+
+	for(int i = 0; i < commandBufferFences.count (); i++)
+	{
+		VkResult result = vkCreateFence (device, &fenceCreateInfo, nullptr, &commandBufferFences[i]);
+		ASSERT (result == VK_SUCCESS)
+	}
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -173,8 +187,15 @@ void AndroidVulkanRenderTarget::freeCommandBuffers ()
 	VulkanClient& vulkanClient = VulkanClient::instance ();
 	VkDevice device = vulkanClient.getLogicalDevice ();
 
+	vkDeviceWaitIdle (device);
+
 	vkFreeCommandBuffers (device, vulkanClient.getCommandPool (), commandBuffers.count (), commandBuffers);
 	commandBuffers.empty ();
+
+	for(int i = 0; i < commandBufferFences.count (); i++)
+		if(commandBufferFences[i] != VK_NULL_HANDLE)
+			vkDestroyFence (device, commandBufferFences[i], nullptr);
+	commandBufferFences.empty ();
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -260,18 +281,31 @@ void VulkanWindowRenderTarget::onRender ()
 
 		render3DContent ();
 
+		VkDevice device = VulkanClient::instance ().getLogicalDevice ();
+		VkCommandBuffer commandBuffer = commandBuffers[currentImage];
+		VkFence fence = commandBufferFences[currentImage];
+		VkImage swapChainImage = swapChainImages[currentImage];
+
+		// make sure the command buffer is no longer in use
+		vkWaitForFences (device, 1, &fence, VK_TRUE, UINT64_MAX);
+
 		// blend prerendered 3D surfaces to swap chain image
 		VkCommandBufferBeginInfo beginInfo {};
 		beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-		vkBeginCommandBuffer (commandBuffers[currentImage], &beginInfo);
+		beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+		vkBeginCommandBuffer (commandBuffer, &beginInfo);
 
 		VkClearColorValue transparentColor {};
 		VkImageSubresourceRange range { VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1 };
-		vkCmdClearColorImage (commandBuffers[currentImage], swapChainImages[currentImage], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &transparentColor, 1, &range);
+		vkCmdClearColorImage (commandBuffer, swapChainImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &transparentColor, 1, &range);
 
 		for(Vulkan3DSurface* surface : surfaces)
 		{
 			if(!surface->isValid ())
+				continue;
+
+			VkImage image = static_cast<Android3DSurface*> (surface)->getVulkanImage ();
+			if(image == VK_NULL_HANDLE)
 				continue;
 
 			Rect surfaceRect (surface->getSize ());
@@ -287,24 +321,39 @@ void VulkanWindowRenderTarget::onRender ()
 			copyInfo.dstOffset = { surfaceRect.left, surfaceRect.top, 0 };
 			copyInfo.extent = { width, height, 1 };
 
-			VkImage image = static_cast<Android3DSurface*> (surface)->getVulkanImage ();
-			vkCmdCopyImage (commandBuffers[currentImage], image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, swapChainImages[currentImage], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &copyInfo);
+			vkCmdCopyImage (commandBuffer, image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, swapChainImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &copyInfo);
 
 			presentRegion.add ({ VkOffset2D {surfaceRect.left, surfaceRect.top}, VkExtent2D {width, height}, 0 });
 		}
 
-		vkEndCommandBuffer (commandBuffers[currentImage]);
+		vkEndCommandBuffer (commandBuffer);
 
-		VkPipelineStageFlags waitStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+		// wait for swap chain image to be available and 3D surfaces to be rendered
+		Vector<VkSemaphore> waitSemaphores;
+		Vector<VkPipelineStageFlags> waitStageMasks;
+		waitSemaphores.add (waitSemaphore);
+		waitStageMasks.add (VK_PIPELINE_STAGE_TRANSFER_BIT);
+
+		for(VkSemaphore semaphore : compositionSemaphores)
+		{
+			waitSemaphores.add (semaphore);
+			waitStageMasks.add (VK_PIPELINE_STAGE_TRANSFER_BIT);
+		}
+
 		VkSubmitInfo submitInfo {};
 		submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
-		submitInfo.waitSemaphoreCount = 1;
-		submitInfo.pWaitSemaphores = &waitSemaphore;
-		submitInfo.pWaitDstStageMask = &waitStageMask;
+		submitInfo.waitSemaphoreCount = uint32 (waitSemaphores.count ());
+		submitInfo.pWaitSemaphores = waitSemaphores;
+		submitInfo.pWaitDstStageMask = waitStageMasks;
 		submitInfo.commandBufferCount = 1;
-		submitInfo.pCommandBuffers = &commandBuffers[currentImage];
+		submitInfo.pCommandBuffers = &commandBuffer;
 
-		vkQueueSubmit (presentationQueue, 1, &submitInfo, VK_NULL_HANDLE);
+		// presentFrame waits for this semaphore
+		submitInfo.signalSemaphoreCount = 1;
+		submitInfo.pSignalSemaphores = &signalSemaphore[0];
+
+		vkResetFences (device, 1, &fence);
+		vkQueueSubmit (presentationQueue, 1, &submitInfo, fence);
 
 		presentFrame ();
 		nextFrame ();

@@ -700,10 +700,20 @@ macro (ccl_msix_package target path)
 			add_custom_command (OUTPUT ${target}_msix_run_always
 				APPEND
 				COMMAND "${CMD}" /c "${${vendor}_SIGNING_PRE_COMMAND}"
-				COMMAND "${CMD}" /c "${sign_file_script_native}" ${sign_args} "${path}/${msix_bundle}.msixbundle"
+				COMMAND "${CMD}" /c "${sign_file_script_native}" ${sign_args} "${msix_bundle}.msixbundle"
 				COMMAND "${CMD}" /c "${${vendor}_SIGNING_POST_COMMAND}"
 			)
 		endif ()
+
+		set (archive_directory "${VENDOR_OUTPUT_DIRECTORY}/archive")
+		cmake_path (NATIVE_PATH archive_directory NORMALIZE archive_directory_native)
+		
+		add_custom_command (OUTPUT ${target}_msix_run_always
+			APPEND
+			COMMAND ${CMAKE_COMMAND} -E make_directory "${archive_directory}"
+			COMMAND "${CMD}" /c "copy" "${msix_bundle}.msixbundle" "${archive_directory_native}"
+			COMMAND "${CMD}" /c "copy" "${msix_bundle}.msixupload" "${archive_directory_native}"
+		)
 
 		# Only add the dependency when codesigning is disabled. Otherwise we might overwrite previously signed binaries.
 		if (NOT VENDOR_ENABLE_CODESIGNING)
@@ -712,5 +722,52 @@ macro (ccl_msix_package target path)
 
 		add_custom_target (${target}_packages DEPENDS ${target}_msix_run_always)
 		set_target_properties (${target}_packages PROPERTIES USE_FOLDERS ON FOLDER cmake EXCLUDE_FROM_DEFAULT_BUILD_DEBUG ON)
+	endif ()
+
+	find_file (combine_script NAMES "combine_msixbundle.bat" PATHS "${CCL_REPOSITORY_ROOT}/build/win/msix")
+	cmake_path (NATIVE_PATH combine_script NORMALIZE combine_script_native)
+
+	if (NOT TARGET ${target}_bundle_packages)
+		set (msix_bundle "${${target}_VENDOR_NAME} ${${target}_NAME}")
+
+		add_custom_command (OUTPUT ${target}_bundle_packages_run_always
+			COMMENT "Bundling per-architecture MSIX packages"
+			WORKING_DIRECTORY "${path}"
+			COMMAND "${CMD}" /c "move" "${msix_bundle}.msixupload" "${msix_bundle} x64.msixupload"
+			COMMAND "${CMD}" /c "move" "${msix_bundle}.msixbundle" "${msix_bundle} x64.msixbundle"
+			COMMAND "${CMD}" /c "${combine_script_native}" "${msix_bundle} *.msixupload" "${msix_bundle}.msixupload"
+			COMMAND "${CMD}" /c "${combine_script_native}" "${msix_bundle} *.msixbundle" "${msix_bundle}.msixbundle"
+			COMMAND "${CMD}" /c "del" "${msix_bundle} *.msixbundle" "${msix_bundle} *.msixupload"
+			VERBATIM
+		)
+
+		if (VENDOR_ENABLE_CODESIGNING)
+			ccl_get_sign_args (sign_args "${${target}_VENDOR}")
+			
+			find_file (sign_file_script REQUIRED NAMES "sign_file.bat" PATHS "${CCL_REPOSITORY_ROOT}/build/win")
+			cmake_path (NATIVE_PATH sign_file_script NORMALIZE sign_file_script_native)
+
+			add_custom_command (OUTPUT ${target}_bundle_packages_run_always
+				APPEND
+				COMMAND "${CMD}" /c "${${vendor}_SIGNING_PRE_COMMAND}"
+				COMMAND "${CMD}" /c "${sign_file_script_native}" ${sign_args} "${msix_bundle}.msixbundle"
+				COMMAND "${CMD}" /c "${${vendor}_SIGNING_POST_COMMAND}"
+			)
+		endif ()
+
+		set (archive_directory "${VENDOR_OUTPUT_DIRECTORY}/archive")
+		cmake_path (NATIVE_PATH archive_directory NORMALIZE archive_directory_native)
+
+		add_custom_command (OUTPUT ${target}_bundle_packages_run_always
+			APPEND
+			COMMAND ${CMAKE_COMMAND} -E make_directory "${archive_directory}"
+			COMMAND "${CMD}" /c "del" "${archive_directory_native}\\${msix_bundle}.msixbundle" "${archive_directory_native}\\${msix_bundle} Arm64.msixbundle"
+			COMMAND "${CMD}" /c "del" "${archive_directory_native}\\${msix_bundle}.msixupload" "${archive_directory_native}\\${msix_bundle} Arm64.msixupload"
+			COMMAND "${CMD}" /c "copy" "${msix_bundle}.msixbundle" "${archive_directory_native}"
+			COMMAND "${CMD}" /c "copy" "${msix_bundle}.msixupload" "${archive_directory_native}"
+		)
+
+		add_custom_target (${target}_bundle_packages DEPENDS ${target}_bundle_packages_run_always)
+		set_target_properties (${target}_bundle_packages PROPERTIES USE_FOLDERS ON FOLDER cmake EXCLUDE_FROM_DEFAULT_BUILD_DEBUG ON)
 	endif ()
 endmacro ()

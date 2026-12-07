@@ -26,6 +26,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 //************************************************************************************************
 // AudioDeviceSession
 /**	Owns one audio device instance and a single, replaceable IAudioProcessor to drive it.
@@ -160,6 +163,8 @@ protected:
 	tresult applyConfiguration (bool force = false);
 	void onCapturePermissionResult (bool granted);
 };
+
+/** @} */
 
 } // namespace CCL
 

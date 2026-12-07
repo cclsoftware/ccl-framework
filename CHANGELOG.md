@@ -1,5 +1,29 @@
 # Changelog
 
+**CCL 5.2.1 (2026-12-07)**
+
+*The following issues have been fixed:*
+
+- Wrong initialization order in module main function
+- CMake | Fixes for CMake 4.5 and platform project configurations
+- EditBox | Edit commands unavailable in context menu
+- TextEditor | Flickering when scrolling with mouse wheel
+- Menu | Incorrect alignment of view items
+- Refactoring | Handling of multi-frame images and text scaling in RenderAtom
+- WebAssembly | Incorrect modal state of dialogs
+- WebAssembly | Page zoom changes not followed in Safari
+- Core Library | JSON parser handling of surrogate pairs and invalid UTF-8
+- Windows Direct2D | Incorrect clipping of rounded rectangles
+- Windows Direct2D | Incorrect handling of line spacing in text layout
+- macOS/iOS | Leaked IAsyncOperation in audio permission provider
+- Android | System back button not working as intended
+- Android | Incorrect colors, disappearing textures, and synchronization issues in 3D views 
+- Android/Linux | Crash when socket descriptors exceed FD_SETSIZE
+- Linux | OpenSSL busy-wait when reading from non-blocking sockets
+- Linux | Flickering during zoom animation
+- Linux | Secret Service unlocking with aliases
+- Linux | Prevent layers from being presented twice before their parent layer
+
 **CCL 5.2.0 (2026-10-29)**
 
 *New features and improvements:*

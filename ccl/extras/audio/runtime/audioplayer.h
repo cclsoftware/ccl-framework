@@ -30,6 +30,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 //************************************************************************************************
 // AudioPlayer
 /** Plays audio from an assigned IAudioSource with buffering to a stereo output at a prepared
@@ -200,6 +203,8 @@ protected:
 	// AudioProcessorBase
 	void onActiveChanged (bool state) override;
 };
+
+/** @} */
 
 } // namespace CCL
 

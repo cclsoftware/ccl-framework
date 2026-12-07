@@ -14,3 +14,5 @@
 .. _Vulkan: https://skia.org/docs/user/special/vulkan/
 .. _Java Native Interface: https://docs.oracle.com/javase/7/docs/technotes/guides/jni/
 .. _Wayland: https://wayland.freedesktop.org/
+.. _WebGL: https://www.khronos.org/webgl/
+.. _Emscripten: https://emscripten.org/

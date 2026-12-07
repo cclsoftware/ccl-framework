@@ -28,6 +28,7 @@
 #include "ccl/public/text/cstring.h"
 
 #include "core/text/corejsonhandler.h"
+#include "core/text/coreutfcodec.h"
 
 using namespace CCL;
 
@@ -56,7 +57,7 @@ public:
 	void setValue (CStringPtr id, CStringPtr value, int flags) override
 	{
 		String s;
-		s.appendCString (Text::kUTF8, value);
+		appendUTF8WithReplacement (s, value);
 		handler.setValue (getId (id), s);
 	}
 
@@ -86,7 +87,50 @@ protected:
 
 		return result->theString;
 	}
+
+	static void appendUTF8WithReplacement (String& string, CStringPtr utf8); ///< decodes UTF-8 and replaces each invalid sequence with U+FFFD
 };
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
+
+void JsonHandler::HandlerDelegate::appendUTF8WithReplacement (String& string, CStringPtr utf8)
+{
+	constexpr const uchar kReplacementCharacter = 0xFFFD;
+	if(utf8 == nullptr)
+		return;
+
+	auto* source = reinterpret_cast<const unsigned char*> (utf8);
+	int remaining = CString (utf8).length ();
+
+	StringWriter writer (string, false);
+	while(remaining > 0)
+	{
+		uchar32 c = 0;
+		int length = Core::Text::UTFCodec::decodeUTF8 (c, source, remaining);
+		if(length <= 0)
+		{
+			// invalid or truncated sequence: skip the lead byte and its continuation bytes
+			writer.append (kReplacementCharacter);
+			length = 1;
+			while(length < remaining && (source[length] & 0xC0) == 0x80)
+				length++;
+		}
+		
+		else if(Core::Text::UTFCodec::isLowSurrogateUTF16 (uchar(c)) || Core::Text::UTFCodec::isHighSurrogateUTF16 (uchar(c)) || c >= 0x110000)
+			writer.append (kReplacementCharacter); // e.g. CESU-8 encoded surrogate
+		else if(c >= 0x10000)
+		{
+			writer.append (uchar(0xD800 + ((c - 0x10000) >> 10)));
+			writer.append (uchar(0xDC00 + ((c - 0x10000) & 0x3FF)));
+		}
+		else
+			writer.append (uchar(c));
+
+		source += length;
+		remaining -= length;
+	}
+	writer.flush ();
+}
 
 //************************************************************************************************
 // JsonHandler::BaseWriter

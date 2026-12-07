@@ -13,6 +13,7 @@ ccl_list_append_once (corelib_api_headers
 	${corelib_DIR}/platform/shared/posix/coretime.posix.h
 	${corelib_DIR}/platform/linux/corethread.linux.h
 	${corelib_DIR}/platform/linux/coreinterprocess.linux.h
+	${corelib_DIR}/platform/linux/coresocket.linux.h
 )
 
 ccl_list_append_once (corelib_platform_shared_sources
@@ -30,6 +31,7 @@ ccl_list_append_once (corelib_platform_shared_sources
 ccl_list_append_once (corelib_platform_linux_sources
 	${corelib_DIR}/platform/linux/corethread.linux.cpp
 	${corelib_DIR}/platform/linux/coreinterprocess.linux.cpp
+	${corelib_DIR}/platform/linux/coresocket.linux.cpp
 )
 
 source_group (TREE ${corelib_DIR}/platform/shared PREFIX "source\\platform" FILES ${corelib_platform_shared_sources})

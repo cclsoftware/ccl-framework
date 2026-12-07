@@ -26,6 +26,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 //************************************************************************************************
 // AudioLivePeakBuilder
 /** Builds peaks from live audio and appends them to an AudioPeakBuffer.
@@ -106,6 +109,8 @@ protected:
 	SharedPtr<IAudioSink> sink;
 	SharedPtr<AudioLivePeakBuilder> builder;
 };
+
+/** @} */
 
 } // namespace CCL
 

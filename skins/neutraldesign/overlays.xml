@@ -326,12 +326,12 @@
 			<Horizontal attach="left right" width="100" margin="3" spacing="0">
 				<if property="hasButton[1]">
 					<define r="@property:buttonResult[1]" t="@property:buttonTitle[1]">
-						<DialogButton result="$r" options="transparent hidefocus" style="Standard.CommandButton" title="$t"/>
+						<DialogButton result="$r" options="transparent hidefocus" height="40" style="Standard.CommandButton" title="$t"/>
 					</define>
 				</if>
 				<if property="hasButton[3]">
 					<define r="@property:buttonResult[3]" t="@property:buttonTitle[3]">
-						<DialogButton result="$r" options="transparent hidefocus" style="Standard.CommandButton" title="$t"/>
+						<DialogButton result="$r" options="transparent hidefocus" height="40" style="Standard.CommandButton" title="$t"/>
 					</define>
 				</if>
 				
@@ -355,12 +355,12 @@
 				
 				<if property="hasButton[2]">
 					<define r="@property:buttonResult[2]" t="@property:buttonTitle[2]">
-						<DialogButton result="$r" options="transparent hidefocus" style="Standard.CommandButton" title="$t"/>
+						<DialogButton result="$r" options="transparent hidefocus" height="40" style="Standard.CommandButton" title="$t"/>
 					</define>
 				</if>
 				<if property="hasButton[0]">
 					<define r="@property:buttonResult[0]" t="@property:buttonTitle[0]">
-						<DialogButton result="$r" options="transparent hidefocus" style="Standard.CommandButton" title="$t"/>
+						<DialogButton result="$r" options="transparent hidefocus" height="40" style="Standard.CommandButton" title="$t"/>
 					</define>
 				</if>
 				<if property="hasButton[0]" value="0">

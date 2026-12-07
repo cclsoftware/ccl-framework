@@ -863,7 +863,7 @@ id<MTLRenderPipelineState> Metal3DPipeline::createPipeline (MTKView* view)
 	attachment.rgbBlendOperation = MTLBlendOperationAdd;
 	attachment.alphaBlendOperation = MTLBlendOperationAdd;
 	attachment.sourceRGBBlendFactor = MTLBlendFactorSourceAlpha;
-	attachment.sourceAlphaBlendFactor = MTLBlendFactorSourceAlpha;
+	attachment.sourceAlphaBlendFactor = MTLBlendFactorOne;
 	attachment.destinationRGBBlendFactor = MTLBlendFactorOneMinusSourceAlpha;
 	attachment.destinationAlphaBlendFactor = MTLBlendFactorOneMinusSourceAlpha;
 	

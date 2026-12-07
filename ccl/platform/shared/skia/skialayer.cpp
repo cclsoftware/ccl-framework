@@ -199,7 +199,11 @@ tresult CCL_API SkiaLayer::addAnimation (StringID propertyId, const IAnimation* 
 	AutoPtr<Animation> animationCopy = ccl_cast<Animation> (animation->clone ());
 	if(animationCopy)
 		result = AnimationManager::instance ().addAnimation (this, propertyId, animationCopy);
-	
+
+	// apply the start value now, the first animation step follows with the next clock tick
+	if(result == kResultOk)
+		Property (this, propertyId).set (animationCopy->getFirstValue ());
+
 	return result;
 }
 

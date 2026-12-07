@@ -96,8 +96,8 @@ namespace LegacyStyleID
 	const CStringPtr kNativePadding = "native.padding";
 
 	// Text
-	const CStringPtr kScaleTextMaxFont = "scaletext.maxfont";				// not replaced yet - the maximum font size of an atom has no style property
-	const CStringPtr kScaleTextMinFont = "scaletext.minfont";				// not replaced yet - the minimum font size of an atom has no style property
+	const CStringPtr kScaleTextMaxFont = "scaletext.maxfont";				// replaced by the "maxfontsize" of the affected atom
+	const CStringPtr kScaleTextMinFont = "scaletext.minfont";				// replaced by the "minfontsize" of the affected atom
 	const CStringPtr kTextFontPlaceholder = "textfont.placeholder";			// not replaced yet - the font of an atom has no style property
 
 	// Colors

@@ -1,4 +1,4 @@
-﻿//************************************************************************************************
+//************************************************************************************************
 //
 // This file is part of Crystal Class Library (R)
 // Copyright (c) 2026 CCL Software Licensing GmbH.
@@ -24,6 +24,9 @@
 #include "ccl/extras/audio/meter/audiometerbuffer.h"
 
 namespace CCL {
+
+/** \addtogroup ccl_audio
+@{ */
 
 //************************************************************************************************
 // AudioMeterView
@@ -69,6 +72,8 @@ protected:
 	void meterDataChanged (const AudioMeterBuffer& buffer) override;
 	void meterSettingsChanged (const AudioMeterBuffer& buffer) override;
 };
+
+/** @} */
 
 } // namespace CCL
 

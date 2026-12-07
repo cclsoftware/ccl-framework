@@ -26,6 +26,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 /** Max. concurrently acquired buffers per thread. */
 static constexpr int kMaxAudioScratchNestedUse = 10;
 
@@ -116,6 +119,8 @@ private:
 	AudioData views[kMaxAudioScratchNestedUse][kNumAudioFloatTypes];
 	int depth = 0;
 };
+
+/** @} */
 
 } // namespace CCL
 

@@ -1433,19 +1433,23 @@ tbool CCL_API PlugInSnapshots::setDefaultSnapshot (UrlRef snapshotFile, UIDRef c
 		if(AutoPtr<IStream> stream = File (snapshotFile).open (IStream::kReadMode | IStream::kWriteMode))
 			JsonArchive (*stream).loadAttributes(nullptr, savedAttributes);
 		
-		bool duplicate = false;
+		bool replaced = false;
 		IterForEach (savedAttributes.newQueueIterator ("snapshots", ccl_typeid<Object> ()), Object, list)
 			UnknownPtr<IAttributeList> currentSavedList = list->asUnknown ();
 			Variant currentSavedCidVar;
 			currentSavedList->getAttribute (currentSavedCidVar, "cid");
 			String currentSavedCid = currentSavedCidVar.asString ();
-			queue->addValue (currentSavedList, Attributes::kTemp);
 		
 			if(currentSavedCid == UIDString (item->getClassID ()))
-				duplicate = true;
+			{
+				queue->addValue (itemAttributeList, Attributes::kTemp);
+				replaced = true;
+			}
+			else
+				queue->addValue (currentSavedList, Attributes::kTemp);
 		EndFor
 		
-		if(!duplicate)
+		if(!replaced)
 			queue->addValue (itemAttributeList, Attributes::kTemp);
 	}
 	else

@@ -855,9 +855,9 @@ IImage* CCL_API GraphicsHelper::Factory_createImagePart (IImage* _sourceImage, R
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
 
-IImage* CCL_API GraphicsHelper::Factory_createMultiImage (IImage* images[], CString frameNames[], int count)
+IImage* CCL_API GraphicsHelper::Factory_createMultiImage (IImage* images[], CString frameNames[], int count, IImage::ImageType type)
 {
-	MultiImage* multiImage = NEW MultiImage;
+	MultiImage* multiImage = NEW MultiImage (type);
 	for(int i = 0; i < count; i++)
 		if(Image* image = unknown_cast<Image> (images[i]))
 		{		

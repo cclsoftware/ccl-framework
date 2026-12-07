@@ -499,11 +499,6 @@ msgctxt "Command"
 msgid "Keyboard Shortcuts"
 msgstr "键盘快捷键"
 
-#: application.cpp
-msgctxt "Command"
-msgid "Legal Information"
-msgstr "法律信息"
-
 #: presets/presettrader.cpp
 msgctxt "Command"
 msgid "Load Preset File"
@@ -2261,6 +2256,10 @@ msgstr "改变将在重新启动 $APPNAME 后生效。"
 #~ msgctxt "Browser"
 #~ msgid "Show in Finder"
 #~ msgstr "在访达中显示"
+
+#~ msgctxt "Command"
+#~ msgid "Legal Information"
+#~ msgstr "法律信息"
 
 #~ msgctxt "Command"
 #~ msgid "Replace Preset"

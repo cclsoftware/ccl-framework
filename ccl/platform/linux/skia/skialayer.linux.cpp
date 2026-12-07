@@ -60,9 +60,23 @@ public:
 	void onCompositorConnected () override;
 	
 protected:
+	struct Listener: wl_callback_listener
+	{
+		Listener (LinuxSkiaLayer& layer);
+
+		// frame callback
+		static void onFrameCallback (void* data, wl_callback* callback, uint32_t time);
+
+	protected:
+		LinuxSkiaLayer& layer;
+	};
+	Listener listener;
+	wl_callback* frameCallback;
+	
 	AutoPtr<LinuxLayerRenderTarget> renderTarget;
 	SubSurface<>* subSurface;
-	
+
+	void releaseCallback ();
 	tresult show ();
 	void hide ();
 	virtual Surface* getSurface ();
@@ -135,6 +149,8 @@ DEFINE_CLASS_HIDDEN (LinuxSkiaLayer, SkiaLayer)
 
 LinuxSkiaLayer::LinuxSkiaLayer ()
 : subSurface (nullptr),
+  listener (*this),
+  frameCallback (nullptr),
   frameRequested (false)
 {}
 
@@ -147,8 +163,20 @@ LinuxSkiaLayer::~LinuxSkiaLayer ()
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
 
+void LinuxSkiaLayer::releaseCallback ()
+{
+	if(frameCallback == nullptr)
+		return;
+	if(WaylandClient::instance ().isInitialized ())
+		wl_callback_destroy (frameCallback);
+	frameCallback = nullptr;
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
+
 void LinuxSkiaLayer::destroySurface ()
 {
+	releaseCallback ();
 	renderTarget.release ();
 	subSurface->destroySurface ();
 	delete subSurface;
@@ -355,7 +383,19 @@ tresult CCL_API LinuxSkiaLayer::flush ()
 
 	if(!contentRect.isEmpty ())
 	{
+		// Present the next buffer only after the previous one has been shown. 
+		// Otherwise it replaces a cached buffer that the window hasn't committed yet,
+		// and some compositors stop answering frame callbacks then.
+		if(frameCallback != nullptr)
+		{
+			frameRequested = true; // flushed again from Listener::onFrameCallback ()
+			return kResultOk;
+		}
+
 		drawContent ();
+
+		frameCallback = wl_surface_frame (subSurface->getWaylandSurface ());
+		wl_callback_add_listener (frameCallback, &listener, &listener);
 		renderTarget->onPresent ();
 	}
 
@@ -527,6 +567,27 @@ void LinuxSkiaLayer::updatePosition ()
 		else
 			subSurface->setPosition (size.getLeftTop ());
 	}
+}
+
+//************************************************************************************************
+// LinuxSkiaLayer::Listener
+//************************************************************************************************
+
+LinuxSkiaLayer::Listener::Listener (LinuxSkiaLayer& layer)
+: layer (layer)
+{
+	done = onFrameCallback;
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
+
+void LinuxSkiaLayer::Listener::onFrameCallback (void* data, wl_callback* callback, uint32_t time)
+{
+	Listener* This = static_cast<Listener*> (data);
+	ASSERT (This->layer.frameCallback == callback)
+	This->layer.releaseCallback ();
+	if(This->layer.isFrameRequested ())
+		This->layer.requestFrame ();
 }
 
 //************************************************************************************************

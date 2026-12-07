@@ -471,8 +471,7 @@ void BIVRenderer::applyLegacyVisualStyle ()
 	iconFillFactor = visualStyle->getMetric<float> (LegacyStyleID::kIconFillFactor, iconFillFactor);
 	iconValueSpacing = visualStyle->getMetric<Coord> (LegacyStyleID::kSpacingIcon, iconValueSpacing);
 
-	valueAtom.setMaxFontSize (visualStyle->getMetric<float> (LegacyStyleID::kScaleTextMaxFont, 100));
-	valueAtom.setMinFontSize (visualStyle->getMetric<float> (LegacyStyleID::kScaleTextMinFont, 6));
+	applyLegacyFontSizeLimits (valueAtom);
 
 	backgroundAtom.setBrush (getBackgroundBrush ());
 }

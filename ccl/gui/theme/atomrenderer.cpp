@@ -212,6 +212,17 @@ void AtomRenderer::applyLegacyContrastColors (RenderAtom& atom, const LegacyStyl
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
+
+void AtomRenderer::applyLegacyFontSizeLimits (RenderAtom& atom)
+{
+	float minFontSize = atom.getMinFontSize () > 0.f ? atom.getMinFontSize () : 6.f;
+	float maxFontSize = atom.getMaxFontSize () > 0.f ? atom.getMaxFontSize () : 100.f;
+
+	atom.setMinFontSize (visualStyle->getMetric<float> (LegacyStyleID::kScaleTextMinFont, minFontSize));
+	atom.setMaxFontSize (visualStyle->getMetric<float> (LegacyStyleID::kScaleTextMaxFont, maxFontSize));
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
 #endif // LEGACY_STYLES_SUPPORTED
 //////////////////////////////////////////////////////////////////////////////////////////////////
 

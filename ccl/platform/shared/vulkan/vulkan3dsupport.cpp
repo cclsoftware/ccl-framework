@@ -499,9 +499,9 @@ VkSemaphore Vulkan3DSurface::render (Vulkan3DGraphicsContext& context)
 	clearColor = ColorF (0.f, 0.f, 0.2f, 1.f);
 	#endif
 	VkClearValue colorClearValue {};
-	colorClearValue.color.float32[0] = clearColor.red;
-	colorClearValue.color.float32[1] = clearColor.green;
-	colorClearValue.color.float32[2] = clearColor.blue;
+	colorClearValue.color.float32[0] = clearColor.red * clearColor.alpha;
+	colorClearValue.color.float32[1] = clearColor.green * clearColor.alpha;
+	colorClearValue.color.float32[2] = clearColor.blue * clearColor.alpha;
 	colorClearValue.color.float32[3] = clearColor.alpha;
 	VkClearValue depthClearValue {};
 	depthClearValue.depthStencil = {1.0f, 0};
@@ -1684,7 +1684,7 @@ VkPipeline Vulkan3DPipeline::createPipeline (VkRenderPass renderpass, VkSampleCo
 	colorBlendAttachment.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
 	colorBlendAttachment.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
 	colorBlendAttachment.colorBlendOp = VK_BLEND_OP_ADD;
-	colorBlendAttachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
+	colorBlendAttachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
 	colorBlendAttachment.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
 	colorBlendAttachment.alphaBlendOp = VK_BLEND_OP_ADD;
 	

@@ -25,6 +25,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 //************************************************************************************************
 // IAudioMeterSource
 /** Provides read access to a VU meter's current level snapshot. */
@@ -43,6 +46,8 @@ interface IAudioMeterSource: IUnknown
 };
 
 DEFINE_IID (IAudioMeterSource, 0x1a2b3c4d, 0x5e6f, 0x4a1b, 0x9c, 0x3d, 0x7f, 0x2e, 0x8b, 0x4c, 0x6d, 0x91)
+
+/** @} */
 
 } // namespace CCL
 

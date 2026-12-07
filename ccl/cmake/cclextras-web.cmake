@@ -24,6 +24,7 @@ ccl_list_append_once (cclextras_web_headers
 	${CCL_DIR}/extras/web/oauth2.h
 	${CCL_DIR}/extras/web/cognito.h
 	${CCL_DIR}/extras/web/openai.h
+	${CCL_DIR}/extras/web/utm.h
 	${CCL_DIR}/extras/web/webutils.h
 	${CCL_DIR}/extras/web/webelements.h
 	${CCL_DIR}/extras/web/webformdata.h

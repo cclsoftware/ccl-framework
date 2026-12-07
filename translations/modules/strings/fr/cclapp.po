@@ -499,11 +499,6 @@ msgctxt "Command"
 msgid "Keyboard Shortcuts"
 msgstr "Raccourcis clavier"
 
-#: application.cpp
-msgctxt "Command"
-msgid "Legal Information"
-msgstr "Mentions légales"
-
 #: presets/presettrader.cpp
 msgctxt "Command"
 msgid "Load Preset File"
@@ -2257,6 +2252,10 @@ msgstr "Vos changements s'appliqueront au prochain démarrage de $APPNAME."
 #~ msgctxt "Browser"
 #~ msgid "Show in Finder"
 #~ msgstr "Afficher dans le Finder"
+
+#~ msgctxt "Command"
+#~ msgid "Legal Information"
+#~ msgstr "Mentions légales"
 
 #~ msgctxt "Command"
 #~ msgid "Replace Preset"

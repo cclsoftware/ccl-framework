@@ -1,7 +1,7 @@
 //************************************************************************************************
 //
 // This file is part of Crystal Class Library (R)
-// Copyright (c) 2025 CCL Software Licensing GmbH.
+// Copyright (c) 2026 CCL Software Licensing GmbH.
 // All Rights Reserved.
 //
 // Licensed for use under either:
@@ -255,13 +255,11 @@ IMPLEMENT_COMMANDS (NavigatorBase, Component)
 
 bool NavigatorBase::onBackCmd (CmdArgs args)
 {
-	if(!isOpen ())
+	if(!isOpen () || !canGoBack ())
 		return false;
 
-	if(args.checkOnly ())
-		return canGoBack () ? true : false;
-
-	goBack ();
+	if(!args.checkOnly ())
+		goBack ();
 	return true;
 }
 
@@ -269,13 +267,11 @@ bool NavigatorBase::onBackCmd (CmdArgs args)
 
 bool NavigatorBase::onForwardCmd (CmdArgs args)
 {
-	if(!isOpen ())
+	if(!isOpen () || !canGoForward ())
 		return false;
 
-	if(args.checkOnly ())
-		return canGoForward () ? true : false;
-
-	goForward ();
+	if(!args.checkOnly ())
+		goForward ();
 	return true;
 }
 
@@ -283,10 +279,11 @@ bool NavigatorBase::onForwardCmd (CmdArgs args)
 
 bool NavigatorBase::onHomeCmd (CmdArgs args)
 {
-	if(args.checkOnly ())
-		return !getHomeUrl ().isEmpty ();
+	if(getHomeUrl ().isEmpty ())
+		return false;
 
-	goHome ();
+	if(!args.checkOnly ())
+		goHome ();
 	return true;
 }
 
@@ -294,10 +291,11 @@ bool NavigatorBase::onHomeCmd (CmdArgs args)
 
 bool NavigatorBase::onRefreshCmd (CmdArgs args)
 {
-	if(args.checkOnly ())
-		return isOpen ();
+	if(!isOpen ())
+		return false;
 
-	refresh ();
+	if(!args.checkOnly ())
+		refresh ();
 	return true;
 }
 

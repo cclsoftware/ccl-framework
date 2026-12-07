@@ -25,6 +25,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 namespace AudioSampleOpsGeneric
 {
 	using namespace Core::AudioSampleOpsGeneric;
@@ -39,6 +42,8 @@ namespace AudioDataOpsGeneric
 {
 	using namespace Core::AudioDataOpsGeneric;
 }
+
+/** @} */
 
 } // namespace CCL
 

@@ -131,8 +131,12 @@ CCL.initDpiObserver = function ()
 
 CCL.initClipboard = function ()
 {
-	// Firefox shows permission popups - skip for now
-	if(!navigator.userAgent.includes ("Firefox"))
+	// Firefox and Safari/WebKit (including all iOS browsers) show a permission popup on every
+	// clipboard read - skip for now. Chromium-based browsers include "Chrome" in the user agent.
+	const userAgent = navigator.userAgent;
+	const isFirefox = userAgent.includes ("Firefox");
+	const isWebKit = userAgent.includes ("AppleWebKit") && !userAgent.includes ("Chrome");
+	if(!isFirefox && !isWebKit)
 	{
 		window.addEventListener ("click", async function ()
 		{
@@ -147,6 +151,34 @@ CCL.initClipboard = function ()
 			}
 		});
 	}
+};
+
+CCL.pressedPointerButtons = 0;
+CCL.pointerReleaseCallbacks = [];
+
+CCL.initPointerState = function ()
+{
+	// capturing listeners on the window see the button state before any element handler runs
+	const update = function (event)
+	{
+		CCL.pressedPointerButtons = event.buttons;
+		if(CCL.pressedPointerButtons == 0 && CCL.pointerReleaseCallbacks.length > 0)
+		{
+			const callbacks = CCL.pointerReleaseCallbacks;
+			CCL.pointerReleaseCallbacks = [];
+			for(const callback of callbacks)
+				callback ();
+		}
+	};
+	window.addEventListener ("pointerdown", update, true);
+	window.addEventListener ("pointerup", update, true);
+	window.addEventListener ("pointercancel", function (event) { update ({ buttons: 0 }); }, true);
+	window.addEventListener ("blur", function (event) { if(event.target === window) update ({ buttons: 0 }); }, true); // released outside the page
+};
+
+CCL.callAfterPointerRelease = function (callback)
+{
+	CCL.pointerReleaseCallbacks.push (callback);
 };
 
 CCL.getFrameElement = function (id)
@@ -306,3 +338,4 @@ CCL.registerSyncInit (CCL.initConstants);
 CCL.registerSyncInit (CCL.initResizeObserver);
 CCL.registerSyncInit (CCL.initDpiObserver);
 CCL.registerSyncInit (CCL.initClipboard);
+CCL.registerSyncInit (CCL.initPointerState);

@@ -50,13 +50,20 @@ CCL_EXPORT tbool CCL_API CCLModuleMain (ModuleRef module, ModuleEntryReason reas
 	{
 		g_ModuleReference = module;
 
-		if(!Kernel::instance ().initialize ())
+		// call ccl_module_main after the framework levels, so the remaining initializers can use module resources
+		if(!Kernel::instance ().initializeLevel (kFirstRun))
 			return false;
 
 		if(!ccl_module_main (reason))
 		{
 			Kernel::instance ().terminate ();
 			g_ModuleReference = nullptr;
+			return false;
+		}
+
+		if(!Kernel::instance ().initialize ())
+		{
+			ccl_module_main (kModuleExit);
 			return false;
 		}
 	}

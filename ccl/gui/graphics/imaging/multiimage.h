@@ -29,7 +29,7 @@ namespace CCL {
 
 //************************************************************************************************
 // MultiImage
-/** Multi-resolution image class. */
+/** Multi-resolution/multi-frame image class. */
 //************************************************************************************************
 
 class MultiImage: public Image
@@ -37,13 +37,10 @@ class MultiImage: public Image
 public:
 	DECLARE_CLASS (MultiImage, Image)
 
-	MultiImage ();
+	MultiImage (ImageType type = kMultiResolution);
 
 	void addFrame (Image* image, StringID name = nullptr);
 	Image* getFrame (int frameIndex);
-
-	/** True if all frames have the same size. */
-	bool hasUniformFrameSize () const;
 
 	// Image
 	ImageType CCL_API getType () const override;
@@ -63,13 +60,13 @@ protected:
 
 	ObjectArray frames;
 	int currentFrame;
+	ImageType type;
 };
 
 //************************************************************************************************
 // ImageResolutionSelector::draw
-/** Helper function for selecting the frame with the best matching resolution from a MultiImage
-	with frames of different sizes.	If there is no exact size match, the next smaller or larger
-	frame is used. */
+/** Helper function for selecting the best matching resolution from a multi-resolution image.
+	If there is no exact size match, the next smaller or larger resolution is used. */
 //************************************************************************************************
 
 struct ImageResolutionSelector
@@ -87,11 +84,11 @@ struct ImageResolutionSelector
 
 	ImageResolutionSelector (Image* image, RectRef rect, ScaleMode mode = kFitShrink, int frame = 0);
 
-	/** Select the best matching frame of a MultiImage. */
+	/** Select the best matching resolution of a multi-resolution image. */
 	static Image* selectImage (Image* image, PointRef destSize, ScaleMode mode = kFitShrink);
 	static IImage* selectImage (IImage* image, PointRef destSize, ScaleMode mode = kFitShrink);
 
-	/** Draw the best matching frame of a MultiImage. */
+	/** Draw the best matching resolution of a multi-resolution image. */
 	static void draw (IGraphics& port, Image* image, RectRef rect, ScaleMode scaleMode = kFitShrink, int frame = 0, const ImageMode* mode = nullptr);
 	static void draw (IGraphics& port, IImage* image, RectRef rect, ScaleMode scaleMode = kFitShrink, int frame = 0, const ImageMode* mode = nullptr);
 };

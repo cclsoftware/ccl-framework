@@ -25,6 +25,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 using Core::AudioFaderDBInterpolator;
 using Core::AudioFaderGainInterpolator;
 using Core::AudioFrequencyInterpolator;
@@ -89,6 +92,8 @@ public:
 	: InterpolatorCurve (NEW AudioFrequencyInterpolator (minFrequency, maxFrequency))
 	{}
 };
+
+/** @} */
 
 } // namespace CCL
 

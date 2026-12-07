@@ -25,6 +25,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 class AudioDeviceSession;
 
 //************************************************************************************************
@@ -68,6 +71,8 @@ protected:
 	void updateBlockSizeList ();
 	void updateStatus ();
 };
+
+/** @} */
 
 } // namespace CCL
 

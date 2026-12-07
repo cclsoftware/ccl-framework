@@ -75,9 +75,9 @@ Alternatively, you can use Gradle to build on the command line. Run the followin
 
     gradle assembleArm8Release
 
-================================
-Building WebAsembly Applications
-================================
+=================================
+Building WebAssembly Applications
+=================================
 
 From the root directory of the Emscripten SDK, run
 

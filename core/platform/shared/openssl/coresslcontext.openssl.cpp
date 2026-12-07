@@ -198,10 +198,13 @@ SSLResult OpenSSLContext::handshake ()
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
 
-int OpenSSLContext::flushWrite ()
+int OpenSSLContext::flushWrite (SSLResult* socketResult)
 {
 	int bytesReadFromSocket = 0;
-	if(ioHandler->read (sslBuffer.getAddress (), sslBuffer.getSize (), bytesReadFromSocket) == kSSLSuccess && bytesReadFromSocket > 0)
+	SSLResult result = ioHandler->read (sslBuffer.getAddress (), sslBuffer.getSize (), bytesReadFromSocket);
+	if(socketResult)
+		*socketResult = result;
+	if(result == kSSLSuccess && bytesReadFromSocket > 0)
 		return BIO_write (writeBIO, sslBuffer.getAddress (), bytesReadFromSocket);
 	return 0;
 }
@@ -293,35 +296,48 @@ SSLResult OpenSSLContext::write (const void* buffer, int size, int& bytesWritten
 SSLResult OpenSSLContext::read (void* buffer, int size, int& bytesRead)
 {
 	bytesRead = 0;
-	if(context)
+	if(!context)
+		return kSSLFailed;
+
+	while(size > 0)
 	{
-		while(size > 0)
+		int maxReadBytes = size;
+		if(maxReadBytes > sslBuffer.getSize ())
+			maxReadBytes = sslBuffer.getSize ();
+
+		int bytesReadFromSSL = SSL_read (ssl, static_cast<char*> (buffer) + bytesRead, maxReadBytes);
+		if(bytesReadFromSSL > 0)
 		{
-			int maxReadBytes = size;
-			if(maxReadBytes > sslBuffer.getSize ())
-				maxReadBytes = sslBuffer.getSize ();
-			int bytesReadFromSSL = 0;
-			bool repeat = false;
-			do 
-			{
-				repeat = false;
-				bytesReadFromSSL = SSL_read (ssl, static_cast<char*> (buffer) + bytesRead, maxReadBytes);
-				if(bytesReadFromSSL < 0)
-					repeat = flush (bytesReadFromSSL);
-				flushWrite ();
-			} while (repeat);
-			
-			if(bytesReadFromSSL < 0)
-			{
-				CORE_PRINTF ("%d: %s\n", SSL_get_error (ssl, bytesReadFromSSL), ERR_reason_error_string (ERR_get_error ()));
-				return kSSLFailed;
-			}
 			bytesRead += bytesReadFromSSL;
 			size -= bytesReadFromSSL;
+			continue;
 		}
-		return kSSLSuccess;
+
+		int error = SSL_get_error (ssl, bytesReadFromSSL);
+		if(error == SSL_ERROR_WANT_READ)
+		{
+			flushRead (); // send pending protocol data (e.g. key update)
+			if(bytesRead > 0)
+				return kSSLSuccess;
+
+			SSLResult socketResult = kSSLFailed;
+			if(flushWrite (&socketResult) > 0)
+				continue; // more encrypted data available, try again
+
+			// socket error, connection closed by peer or no data available yet
+			return socketResult == kSSLWouldBlock ? kSSLWouldBlock : kSSLFailed;
+		}
+		if(error == SSL_ERROR_WANT_WRITE)
+		{
+			flushRead ();
+			continue;
+		}
+
+		if(error != SSL_ERROR_ZERO_RETURN)
+			CORE_PRINTF ("%d: %s\n", error, ERR_reason_error_string (ERR_get_error ()));
+		return bytesRead > 0 ? kSSLSuccess : kSSLFailed;
 	}
-	return kSSLFailed;
+	return kSSLSuccess;
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////

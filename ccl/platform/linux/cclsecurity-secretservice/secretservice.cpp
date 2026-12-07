@@ -91,10 +91,10 @@ public:
 
 protected:
 	static constexpr CStringPtr kAlgorithm = "plain"; // could also be "dh-ietf1024-sha256-aes128-cbc-pkcs7";
-	static constexpr CStringPtr kDefaultCollection = "/org/freedesktop/secrets/aliases/default";
+	static constexpr CStringPtr kDefaultAlias = "default";
 
 	sdbus::ObjectPath session;
-	sdbus::ObjectPath collection;
+	sdbus::ObjectPath defaultCollection;
 
 	bool openSession ();
 	bool unlockDefaultCollection (bool silent = true);
@@ -186,21 +186,39 @@ tbool SecretServiceStore::unlock (tbool silent)
 
 bool SecretServiceStore::unlockDefaultCollection (bool silent)
 {
+	// Resolve the real object path of the default collection. Services may report unlocked
+	// objects by their real path even when they were requested by their alias path.
+	defaultCollection = sdbus::ObjectPath ();
+	try
+	{
+		defaultCollection = ReadAlias (kDefaultAlias);
+	}
+	CATCH_DBUS_ERROR
+
+	if(defaultCollection.empty () || defaultCollection == SecretServicePrompt::kPromptSpecialValue) // special value "/" means there is no default collection
+		return false;
+
 	std::tuple<std::vector<sdbus::ObjectPath>, sdbus::ObjectPath> result;
 	try
 	{
-		result = Unlock ({sdbus::ObjectPath (kDefaultCollection)});
+		result = Unlock ({defaultCollection});
 	}
 	CATCH_DBUS_ERROR
 
 	auto& unlockedObjects = std::get<0> (result);
-	if(std::find (unlockedObjects.begin (), unlockedObjects.end (), kDefaultCollection) != std::end (unlockedObjects))
+	if(std::find (unlockedObjects.begin (), unlockedObjects.end (), defaultCollection) != std::end (unlockedObjects))
+		return true;
+
+	auto& promptObject = std::get<1> (result);
+	if(promptObject.empty ()) // Unlock failed
+		return false;
+
+	if(promptObject == SecretServicePrompt::kPromptSpecialValue) // special value "/" means no prompt is necessary
 		return true;
 
 	if(silent)
 		return false;
 
-	auto& promptObject = std::get<1> (result);
 	SecretServicePrompt prompt (dbusSupport, promptObject);
 	return prompt.run (""); // Note: we could set a parent window ID here, but this doesn't seem to be handled in any secret service implementation
 }
@@ -215,7 +233,7 @@ tbool SecretServiceStore::setCredentials (CStringPtr targetName, CStringPtr user
 	if(!unlockDefaultCollection ())
 		return false;
 
-	SecretServiceCollection collection (dbusSupport, sdbus::ObjectPath (kDefaultCollection));
+	SecretServiceCollection collection (dbusSupport, defaultCollection);
 	return collection.createItem (session, targetName, userName, data, dataLength);
 }
 
@@ -229,7 +247,7 @@ tbool SecretServiceStore::getCredentials (IO::IByteStream& username, IO::IByteSt
 	if(!unlockDefaultCollection ())
 		return false;
 	
-	SecretServiceCollection collection (dbusSupport, sdbus::ObjectPath (kDefaultCollection));
+	SecretServiceCollection collection (dbusSupport, defaultCollection);
 	sdbus::ObjectPath itemObject = collection.searchItem (session, targetName);
 	if(itemObject.empty ())
 		return false;
@@ -248,7 +266,7 @@ tbool SecretServiceStore::removeCredentials (CStringPtr targetName)
 	if(!unlockDefaultCollection ())
 		return false;
 	
-	SecretServiceCollection collection (dbusSupport, sdbus::ObjectPath (kDefaultCollection));
+	SecretServiceCollection collection (dbusSupport, defaultCollection);
 	sdbus::ObjectPath itemObject = collection.searchItem (session, targetName);
 	if(itemObject.empty ())
 		return false;

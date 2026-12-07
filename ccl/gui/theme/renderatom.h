@@ -173,6 +173,7 @@ public:
 		{}
 
 		Color getForegroundColor (ColorRef backgroundColor) const;
+		bool hasDefinedContrast () const;
 	};
 
 	ColorContrastHelper& getColorContrastHelper ();
@@ -204,7 +205,9 @@ protected:
 
 	// Private flags
 	PROPERTY_FLAG (options, 1<<25, initialized)
-	PROPERTY_FLAG (options, 1<<26, wasAnimationRunning)
+	PROPERTY_FLAG (options, 1<<26, hasBeenAnimated)
+	static constexpr int kInvalidationSuspended = 1<<27;
+	PROPERTY_FLAG (options, kInvalidationSuspended, invalidationSuspended)
 
 	IGraphicsPath* createOutlinePath (RectFRef size, CoordF inset = 0.f) const;
 	StringRef getText ();
@@ -246,6 +249,8 @@ namespace AtomPropertyID
 	const CStringPtr kContrastColorAlphaBlend = "contrastcoloralphablend";
 	const CStringPtr kImage = "image";
 	const CStringPtr kImageFrame = "imageframe";
+	const CStringPtr kMinFontSize = "minfontsize";
+	const CStringPtr kMaxFontSize = "maxfontsize";
 }
 
 } // namespace CCL

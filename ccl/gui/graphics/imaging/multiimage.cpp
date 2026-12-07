@@ -148,7 +148,7 @@ public:
 		if(tr != kResultOk)
 			return nullptr;
 
-		MultiImage* image = NEW MultiImage;
+		MultiImage* image = NEW MultiImage (Image::kMultiResolution);
 		for(int i = 0; i < IconSetFormat::kIconSizesAll; i++)
 		{
 			const IconSetFormat::IconSize& iconSize = IconSetFormat::getIconSizeAt (i);
@@ -285,8 +285,9 @@ DEFINE_CLASS (MultiImage, Image)
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
 
-MultiImage::MultiImage ()
-: currentFrame (-1)
+MultiImage::MultiImage (ImageType type)
+: currentFrame (-1),
+  type (type)
 {
 	frames.objectCleanup ();
 }
@@ -310,26 +311,9 @@ Image* MultiImage::getFrame (int frameIndex)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
-bool MultiImage::hasUniformFrameSize () const
-{
-	Image* firstImage = nullptr;
-	ArrayForEachFast (frames, FrameEntry, entry)
-		if(Image* image = entry->getImage ())
-		{
-			if(firstImage == nullptr)
-				firstImage = image;
-			else if(image->getSize () != firstImage->getSize ())
-				return false;
-		}
-	EndFor
-	return true;
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
 Image::ImageType CCL_API MultiImage::getType () const
-{ 
-	return kMultiple;
+{
+	return type;
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -452,7 +436,7 @@ IImage* ImageResolutionSelector::selectImage (IImage* image, PointRef destSize, 
 Image* ImageResolutionSelector::selectImage (Image* image, PointRef destSize, ScaleMode scaleMode)
 {
 	MultiImage* multiImage = ccl_cast<MultiImage> (image);
-	if(multiImage)
+	if(multiImage && multiImage->getType () == Image::kMultiResolution)
 	{
 		Image* bestSmaller = nullptr;
 		Image* bestLarger  = nullptr;

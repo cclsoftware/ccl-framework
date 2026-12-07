@@ -25,6 +25,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 //************************************************************************************************
 // AudioDataBuffer
 /** Multi-channel floating-point audio buffer management class. */
@@ -179,6 +182,8 @@ inline const AudioData& AudioDataBuffer::getAudioData () const
 { return data; }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
+
+/** @} */
 
 } // namespace CCL
 

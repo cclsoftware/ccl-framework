@@ -25,6 +25,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 //************************************************************************************************
 // AudioFileBase
 /** Common base for AudioFileSource/AudioFileSink; owns the shared codec factory used to
@@ -141,6 +144,8 @@ protected:
 	bool createFile (int mode) override;
 	bool closeFile () override;
 };
+
+/** @} */
 
 } // namespace CCL
 

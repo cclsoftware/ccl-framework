@@ -1,4 +1,4 @@
-﻿//************************************************************************************************
+//************************************************************************************************
 //
 // This file is part of Crystal Class Library (R)
 // Copyright (c) 2026 CCL Software Licensing GmbH.
@@ -26,6 +26,9 @@
 #include "ccl/public/audio/cclaudiotypes.h"
 
 namespace CCL {
+
+/** \addtogroup ccl_audio
+@{ */
 
 interface IAudioSource;
 interface IProgressNotify;
@@ -365,6 +368,8 @@ INLINE void AudioPeakBuffer::setPeak (uint32 channel, uint32 index, const PeakF&
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
+
+/** @} */
 
 } // namespace CCL
 

@@ -228,7 +228,7 @@ Image* Filmstrip::getSubFrame (StringID name)
 
 Image::ImageType CCL_API Filmstrip::getType () const
 {
-	return kMultiple;
+	return kMultiFrame;
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////

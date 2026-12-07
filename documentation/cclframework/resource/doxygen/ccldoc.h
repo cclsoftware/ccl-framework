@@ -239,4 +239,12 @@ Application interfaces
 Application preset handling
 \ingroup ccl_app */
 
+//************************************************************************************************
+// Audio
+//************************************************************************************************
+
+/**	\defgroup ccl_audio CCL-Audio
+Audio interfaces and building blocks (ccl/public/audio, ccl/extras/audio)
+\ingroup ccl */
+
 } // namespace CCL

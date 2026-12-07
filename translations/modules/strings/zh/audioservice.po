@@ -18,4 +18,3 @@ msgstr "MP3 文件"
 msgctxt "FileType"
 msgid "Wave File"
 msgstr "Wave 文件"
-

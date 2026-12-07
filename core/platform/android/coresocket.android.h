@@ -19,7 +19,7 @@
 #ifndef _coresocket_android_h
 #define _coresocket_android_h
 
-#include "core/platform/shared/posix/coresocket.posix.h"
+#include "core/platform/linux/coresocket.linux.h"
 
 #include <linux/tcp.h>
 
@@ -30,23 +30,17 @@ namespace Platform {
 // AndroidSocket
 //************************************************************************************************
 
-class AndroidSocket: public PosixSocket
+class AndroidSocket: public LinuxSocket
 {
 public:
 	AndroidSocket (SocketID socket);
 	AndroidSocket (Sockets::AddressFamily addressFamily, Sockets::SocketType type, Sockets::ProtocolType protocol);
 
-	// PosixSocket
+	// LinuxSocket
 	int setMulticastMembership (uint32 address, bool state) override;
 };
 
 typedef AndroidSocket Socket;
-
-//************************************************************************************************
-// SocketIDSet
-//************************************************************************************************
-
-typedef PosixSocketIDSet SocketIDSet;
 
 } // namespace Platform
 } // namespace Core

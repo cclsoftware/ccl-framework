@@ -26,6 +26,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 //************************************************************************************************
 // AudioRecorderComponent
 /**	Wraps an AudioRecorder with parameters for channels (mono/stereo) and file name and
@@ -77,6 +80,8 @@ protected:
 	SharedPtr<IAudioTransport> transport;
 	bool busy = false;
 };
+
+/** @} */
 
 } // namespace CCL
 

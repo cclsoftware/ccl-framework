@@ -1123,7 +1123,7 @@ ID3D11BlendState* D3DGraphicsFactory::getBlendState ()
 		blendDescription.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;
 		blendDescription.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
 		blendDescription.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
-		blendDescription.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_SRC_ALPHA;
+		blendDescription.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_ONE;
 		blendDescription.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_INV_SRC_ALPHA;
 		blendDescription.RenderTarget[0].BlendOpAlpha = D3D11_BLEND_OP_ADD;
 		blendDescription.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
@@ -1267,6 +1267,9 @@ D3DGraphicsContext::D3DGraphicsContext (const D3DSurface& surface)
 	if(surface.hasClearColor ())
 	{
 		ColorF clearColor (surface.getClearColor ());
+		clearColor.red *= clearColor.alpha;
+		clearColor.green *= clearColor.alpha;
+		clearColor.blue *= clearColor.alpha;
 		deviceContext->ClearRenderTargetView (renderTargetView, clearColor.values);
 	}
 	deviceContext->ClearDepthStencilView (depthStencilView, D3D11_CLEAR_DEPTH, 1.0f, 0);

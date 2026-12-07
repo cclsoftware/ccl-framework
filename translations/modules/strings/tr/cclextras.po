@@ -14,6 +14,11 @@ msgctxt "Audio"
 msgid "Mono"
 msgstr ""
 
+#: audio/runtime/audiodevicesetup.cpp
+msgctxt "Audio"
+msgid "None"
+msgstr ""
+
 #: audio/audioformatter.cpp
 msgctxt "Audio"
 msgid "Stereo"

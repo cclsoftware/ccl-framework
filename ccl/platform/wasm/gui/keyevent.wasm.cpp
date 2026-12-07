@@ -213,7 +213,7 @@ void VKey::fromSystemEvent (KeyEvent& event, const EmscriptenKeyboardEvent& keyE
 	event.eventType = eventType == EMSCRIPTEN_EVENT_KEYDOWN ? KeyEvent::kKeyDown : KeyEvent::kKeyUp;
 	event.vKey = VKey::fromSystemKey (keyEvent.code);
 	event.character = VKey::getKeyCharacter (keyEvent.key, keyEvent.code, keyEvent.shiftKey);
-	event.eventTime = keyEvent.timestamp;
+	event.eventTime = keyEvent.timestamp / 1000.; // milliseconds to seconds
 	fromSystemModifiers (event.state, keyEvent.ctrlKey, keyEvent.shiftKey, keyEvent.altKey, keyEvent.repeat);
 
 	#if DEBUG

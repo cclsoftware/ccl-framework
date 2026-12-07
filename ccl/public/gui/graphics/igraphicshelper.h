@@ -21,6 +21,7 @@
 
 #include "ccl/public/cclexports.h"
 #include "ccl/public/gui/graphics/ibitmap.h"
+#include "ccl/public/gui/graphics/iimage.h"
 #include "ccl/public/gui/graphics/igraphicspath.h"
 
 namespace CCL {
@@ -86,7 +87,7 @@ interface IGraphicsHelper: IUnknown
 	virtual IUIValue* CCL_API Factory_createValue () = 0;
 	virtual IImage* CCL_API Factory_createFilmstrip (IImage* sourceImage, StringID frames) = 0;
 	virtual IImage* CCL_API Factory_createImagePart (IImage* sourceImage, RectRef partRect) = 0;
-	virtual IImage* CCL_API Factory_createMultiImage (IImage* images[], CString frameNames[], int count) = 0;
+	virtual IImage* CCL_API Factory_createMultiImage (IImage* images[], CString frameNames[], int count, IImage::ImageType type) = 0;
 	virtual IImage* CCL_API Factory_createMultiResolutionBitmap (IImage* bitmaps[], float scaleFactors[], int count) = 0;
 	
 	DECLARE_IID (IGraphicsHelper)

@@ -45,7 +45,6 @@ public:
 private:
 	TextEditor& editor;
 	Point scrollPos;
-	bool inUpdateTargetSizeMessage;
 
 	DECLARE_STRINGID_MEMBER (kUpdateScrollPosition)
 	DECLARE_STRINGID_MEMBER (kUpdateScrollTargetSize)
@@ -53,7 +52,6 @@ private:
 	bool makeNativeControl ();
 
 	// EditBox
-	void updateCaretRect () override;
 	void calculateNativeControlSize (Rect& size) override;
 };
 
@@ -220,8 +218,7 @@ DEFINE_STRINGID_MEMBER_ (TextEditorEditBox, kUpdateScrollTargetSize, "updateScro
 
 TextEditorEditBox::TextEditorEditBox (TextEditor& editor, const Rect& size, IParameter* param,	StyleRef style, StringRef title)
 : EditBox (size, param, style, title),
-  editor (editor),
-  inUpdateTargetSizeMessage (false)
+  editor (editor)
 {}
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -231,25 +228,22 @@ void CCL_API TextEditorEditBox::notify (ISubject* subject, MessageRef msg)
 	if(msg == kUpdateScrollPosition)
 	{
 		if(shouldUseNativeControl ())
+		{
 			if(ScrollView* scrollView = ccl_cast<ScrollView> (editor.getFirst ()))
 				scrollView->scrollTo (scrollPos);
+		}
 		else
 			editor.updateScrollPosition (caretRect);
 	}
 	else if(msg == kUpdateScrollTargetSize)
-	{
-		ScopedVar<bool> scope (inUpdateTargetSizeMessage, true);
 		editor.updateScrollTargetSize ();
+	else if(msg == kChanged && isEqualUnknown (subject, textModel))
+	{
+		(NEW Message (kUpdateScrollTargetSize))->post (this);
+		if(!shouldUseNativeControl () && isFocused ())
+			(NEW Message (kUpdateScrollPosition))->post (this);
 	}
 	SuperClass::notify (subject, msg);
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////
-
-void TextEditorEditBox::updateCaretRect ()
-{
-	EditBox::updateCaretRect ();
-	(NEW Message (kUpdateScrollPosition))->post (this);
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////

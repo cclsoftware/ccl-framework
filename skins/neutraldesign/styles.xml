@@ -11,7 +11,8 @@
 		<Color name="AlphaCursorColor"      color="@Main.InternalAlphaCursorColor"/>
 		<Color name="ListViewBackColor"     color="@Main.ListBackgroundColor"/>
 		<Color name="PushButtonTextColor"   color="@Main.LabelColor"/>
-		
+		<Color name="LabelTextColor"		color="@Main.LabelColor"/>
+
 		<?defined mobileapp?>
 		
 			<Metric name="ButtonWidth"         	value="100"/>
@@ -68,6 +69,12 @@
 					<Color name="value.color"		color="@Main.MobileButtonTextColor"/>
 					<Color name="icon.color"		color="@Main.MobileButtonTextColor"/>
 				</StyleCondition>
+				<StyleCondition name="on transparent">
+					<Color name="icon.color"		color="@Main.LabelColorPrimary"/>
+				</StyleCondition>
+				<StyleCondition name="pressed transparent">
+					<Color name="icon.color"		color="@Main.LabelColorPrimary"/>
+				</StyleCondition>
 				<StyleCondition name="disabled">
 					<Color name="value.color"		color="@Main.LabelColorDisabled"/>
 					<Color name="icon.color"		color="@Main.IconColorDisabledOpaque"/>
@@ -113,6 +120,12 @@
 				<StyleCondition name="pressed">
 					<Color name="value.color"		color="@Main.LabelColorPrimaryNoInvert"/>
 					<Color name="icon.color"		color="@Main.LabelColorPrimaryNoInvert"/>
+				</StyleCondition>
+				<StyleCondition name="on transparent">
+					<Color name="icon.color"		color="@Main.LabelColorPrimary"/>
+				</StyleCondition>
+				<StyleCondition name="pressed transparent">
+					<Color name="icon.color"		color="@Main.LabelColorPrimary"/>
 				</StyleCondition>
 				<StyleCondition name="disabled">
 					<Color name="value.color"		color="@Main.LabelColorDisabled"/>

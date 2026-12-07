@@ -52,7 +52,8 @@ public:
 		kMoving = 1<<1, // window is being dragged
 		kResizingWindow = 1<<2, // window is being resized
 		kMaximized = 1<<3, // window follows page size
-		kMouseCapture = 1<<4 // mouse is captured by this window
+		kMouseCapture = 1<<4, // mouse is captured by this window
+		kBrowserGesture = 1<<5 // the browser handles the current touches (e.g. page pinch zoom)
 	};
 
 	PROPERTY_FLAG (stateFlags, kConfigured, isConfigured)
@@ -60,6 +61,7 @@ public:
 	PROPERTY_FLAG (stateFlags, kResizingWindow, isResizingWindow)
 	PROPERTY_FLAG (stateFlags, kMaximized, maximized)
 	PROPERTY_FLAG (stateFlags, kMouseCapture, mouseCaptured)
+	PROPERTY_FLAG (stateFlags, kBrowserGesture, isBrowserGesture)
 
 	PROPERTY_MUTABLE_CSTRING (id, ID)
 
@@ -119,6 +121,8 @@ protected:
 	MouseEvent savedMouseDownEvent;
 	bool mouseDownEventSent;
 
+	static double toEventTime (double timestamp);
+
 	static bool onMouseDownEvent (int eventType, const EmscriptenMouseEvent* mouseEvent, void* data);
 	static bool onMouseUpEvent (int eventType, const EmscriptenMouseEvent* mouseEvent, void* data);
 	static bool onClickEvent (int eventType, const EmscriptenMouseEvent* mouseEvent, void* data);
@@ -151,6 +155,7 @@ protected:
 	bool onDragStartEvent (int x, int y);
 
 	void enableInput (bool state, bool capture = false);
+	bool hasMultiTouchGesture (const TouchEvent& event);
 
 	void onMoveWindow (int x, int y);
 	void stopMoveWindow ();

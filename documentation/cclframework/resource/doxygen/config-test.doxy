@@ -23,6 +23,7 @@ INPUT                  = ../../../../ccl/public \
 						 ../../../../core/public \
 						 ../../../../ccl/base \
 						 ../../../../ccl/app \
+						 ../../../../ccl/extras/audio \
 						 ../../../../tools/doctools/makedoc/doxygen/coredocshared.h \
                          ccldoc.h 
 

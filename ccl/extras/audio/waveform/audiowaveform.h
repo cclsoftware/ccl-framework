@@ -1,4 +1,4 @@
-﻿//************************************************************************************************
+//************************************************************************************************
 //
 // This file is part of Crystal Class Library (R)
 // Copyright (c) 2026 CCL Software Licensing GmbH.
@@ -24,6 +24,9 @@
 #include "ccl/public/base/iasyncoperation.h"
 
 namespace CCL {
+
+/** \addtogroup ccl_audio
+@{ */
 
 //************************************************************************************************
 // AudioWaveform
@@ -97,6 +100,8 @@ protected:
 
 	void setState (State newState, bool deferred = false);
 };
+
+/** @} */
 
 } // namespace CCL
 

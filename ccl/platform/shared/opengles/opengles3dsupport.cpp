@@ -1071,12 +1071,15 @@ void OpenGLES3DSurface::render (OpenGLES3DGraphicsContext& context)
 	glDisable (GL_STENCIL_TEST);
 	glEnable (GL_BLEND);
 	glEnable (GL_POLYGON_OFFSET_FILL);
-	glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glBlendFuncSeparate (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 	
 	ColorF clearColor (getClearColor ());
 	#if 0 && DEBUG
 	clearColor = ColorF (0.f, 0.f, 0.2f, 0.5f);
 	#endif
+	clearColor.red *= clearColor.alpha;
+	clearColor.green *= clearColor.alpha;
+	clearColor.blue *= clearColor.alpha;
 	glClearColor (clearColor.red, clearColor.green, clearColor.blue, clearColor.alpha);
 	glClearDepthf (1.f);
 	glClearStencil (0);

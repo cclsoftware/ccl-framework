@@ -499,11 +499,6 @@ msgctxt "Command"
 msgid "Keyboard Shortcuts"
 msgstr "키보드 단축키"
 
-#: application.cpp
-msgctxt "Command"
-msgid "Legal Information"
-msgstr "법적 고지사항"
-
 #: presets/presettrader.cpp
 msgctxt "Command"
 msgid "Load Preset File"
@@ -2253,6 +2248,10 @@ msgstr "변경사항은 다음번 $APPNAME 실행시 적용됩니다."
 #~ msgctxt "Browser"
 #~ msgid "Show in Finder"
 #~ msgstr "파인더에서 보기"
+
+#~ msgctxt "Command"
+#~ msgid "Legal Information"
+#~ msgstr "법적 고지사항"
 
 #~ msgctxt "DocumentDiagnostics"
 #~ msgid "<1 KB"

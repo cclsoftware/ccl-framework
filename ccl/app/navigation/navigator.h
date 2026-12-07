@@ -88,7 +88,7 @@ protected:
 	bool restoreUrlSuspended;
 
 	void updateNavigation ();
-	void updateCommandLinks ();
+	void updateCommandLinks (bool restoreSelection = true);
 	CommandLink* findCommandLink (StringRef name) const;
 	IUnknown* getContentComponent () const;
 
@@ -123,6 +123,7 @@ public:
 	PROPERTY_VARIABLE (int, index, Index)
 	PROPERTY_FLAG (flags, 1 << 0, canMove)
 	PROPERTY_FLAG (flags, 1 << 1, isUnavailable)
+	PROPERTY_FLAG (flags, 1 << 2, isShownTemporarily)
 
 	bool isVisible () const;
 

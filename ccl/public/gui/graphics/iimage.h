@@ -35,9 +35,10 @@ interface IImage: IUnknown
 	/** Image type. */
 	DEFINE_ENUM (ImageType)
 	{
-		kScalable,	///< scalable vector image
-		kBitmap,	///< rastered bitmap
-		kMultiple	///< image is container of multiple images
+		kScalable,			///< scalable vector image
+		kBitmap,			///< rastered bitmap
+		kMultiResolution,	///< container of the same image in multiple resolutions
+		kMultiFrame			///< container of frames (e.g. states or animation)
 	};
 
 	/** Tile method. */

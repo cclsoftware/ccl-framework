@@ -36,6 +36,31 @@
 						<String x:id="brief" text="vertical alignment of the value within the content area, and horizontal alignment of the whole content (default: &quot;textalign&quot;)"/>
 					</Model.Documentation>
 				</Model.Member>
+				<Model.Member name="padding" type="string" typeName="string">
+					<Model.Documentation x:id="doc">
+						<String x:id="brief" text="combined padding (left, right, top, bottom)"/>
+					</Model.Documentation>
+				</Model.Member>
+				<Model.Member name="padding.left" type="float" typeName="metric">
+					<Model.Documentation x:id="doc">
+						<String x:id="brief" text="left padding"/>
+					</Model.Documentation>
+				</Model.Member>
+				<Model.Member name="padding.top" type="float" typeName="metric">
+					<Model.Documentation x:id="doc">
+						<String x:id="brief" text="top padding"/>
+					</Model.Documentation>
+				</Model.Member>
+				<Model.Member name="padding.right" type="float" typeName="metric">
+					<Model.Documentation x:id="doc">
+						<String x:id="brief" text="right padding"/>
+					</Model.Documentation>
+				</Model.Member>
+				<Model.Member name="padding.bottom" type="float" typeName="metric">
+					<Model.Documentation x:id="doc">
+						<String x:id="brief" text="bottom padding"/>
+					</Model.Documentation>
+				</Model.Member>
 			</List>
 		</Model.Class>
 		<Model.Class name="BasicStyle">
@@ -900,6 +925,11 @@
 						<String x:id="brief" text="width (in points) used to draw the checkmark icon"/>
 					</Model.Documentation>
 				</Model.Member>
+				<Model.Member name="alignviewitems" type="float" typeName="metric">
+					<Model.Documentation x:id="doc">
+						<String x:id="brief" text="indent view items by the space that the check mark or icon column adds to the titles of regular items"/>
+					</Model.Documentation>
+				</Model.Member>
 			</List>
 		</Model.Class>
 		<Model.Class name="PageControlStyle" parent="BasicStyle">
@@ -1016,6 +1046,8 @@
 				<Model.Member name="contrastcoloralphablend" type="string" typeName="color"/>
 				<Model.Member name="image" type="string" typeName="image"/>
 				<Model.Member name="imageframe" type="float" typeName="metric"/>
+				<Model.Member name="minfontsize" type="float" typeName="metric"/>
+				<Model.Member name="maxfontsize" type="float" typeName="metric"/>
 			</List>
 		</Model.Class>
 		<Model.Class name="SceneView3DStyle" parent="BasicStyle">
@@ -1244,7 +1276,7 @@
 				</Model.Member>
 				<Model.Member name="inertialDuration" type="float" typeName="metric">
 					<Model.Documentation x:id="doc">
-						<String x:id="brief" text="duration in seconds for inertial motion after user release the scrollview (not supported on all platforms)"/>
+						<String x:id="brief" text="maximum duration in seconds of the inertial motion after the user releases the scrollview (default: 3; not supported on all platforms)"/>
 					</Model.Documentation>
 				</Model.Member>
 				<Model.Member name="snapDepth" type="float" typeName="metric">
@@ -1513,6 +1545,31 @@
 				<Model.Member name="text" type="object" typeName="RenderAtom">
 					<Model.Documentation x:id="doc">
 						<String x:id="brief" text="the displayed string"/>
+					</Model.Documentation>
+				</Model.Member>
+				<Model.Member name="padding" type="string" typeName="string">
+					<Model.Documentation x:id="doc">
+						<String x:id="brief" text="combined padding (left, right, top, bottom)"/>
+					</Model.Documentation>
+				</Model.Member>
+				<Model.Member name="padding.left" type="float" typeName="metric">
+					<Model.Documentation x:id="doc">
+						<String x:id="brief" text="left padding"/>
+					</Model.Documentation>
+				</Model.Member>
+				<Model.Member name="padding.top" type="float" typeName="metric">
+					<Model.Documentation x:id="doc">
+						<String x:id="brief" text="top padding"/>
+					</Model.Documentation>
+				</Model.Member>
+				<Model.Member name="padding.right" type="float" typeName="metric">
+					<Model.Documentation x:id="doc">
+						<String x:id="brief" text="right padding"/>
+					</Model.Documentation>
+				</Model.Member>
+				<Model.Member name="padding.bottom" type="float" typeName="metric">
+					<Model.Documentation x:id="doc">
+						<String x:id="brief" text="bottom padding"/>
 					</Model.Documentation>
 				</Model.Member>
 			</List>

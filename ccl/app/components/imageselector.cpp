@@ -138,7 +138,7 @@ bool ImageSelector::setImageChecked (IImage* _image)
 	}
 
 	// check for icon set
-	if(isIconSetMode () == true && image->getType () != IImage::kMultiple)
+	if(isIconSetMode () == true && image->getType () != IImage::kMultiResolution)
 	{
 		AutoPtr<IImage> iconSet = ImageBuilder::createIconSet (image, iconSetSizeIDList);
 		image = iconSet; // shared pointer!

@@ -218,9 +218,9 @@ IImage* GraphicsFactory::createImagePart (IImage* sourceImage, RectRef partRect)
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
 
-IImage* GraphicsFactory::createMultiImage (IImage* images[], CString frameNames[], int count)
+IImage* GraphicsFactory::createMultiImage (IImage* images[], CString frameNames[], int count, IImage::ImageType type)
 {
-	return System::GetGraphicsHelper ().Factory_createMultiImage (images, frameNames, count);
+	return System::GetGraphicsHelper ().Factory_createMultiImage (images, frameNames, count, type);
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////

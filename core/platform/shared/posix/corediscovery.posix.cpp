@@ -28,6 +28,10 @@
 #include <arpa/inet.h>
 #endif
 
+#include "core/public/corevector.h"
+
+#include <poll.h>
+
 using namespace Core;
 using namespace Sockets;
 using namespace Platform;
@@ -276,26 +280,25 @@ void PosixDiscoveryHandler::unregisterReference (DiscoveryRef sdRef)
 
 bool PosixDiscoveryHandler::processResults (const DiscoveryRef sdRefList[], int count)
 {
-	fd_set readfds;
-	FD_ZERO (&readfds);
-	int nfds = -1;
-
+	// use poll() instead of select(): an fd_set can only hold descriptors below FD_SETSIZE (1024),
+	// but a process with many open files gets socket descriptors above that limit
+	Vector<pollfd> entries;
+	entries.resize (count);
 	for(int i = 0; i < count; i++)
 	{
-		int socket = ::DNSServiceRefSockFD (sdRefList[i]);
-		ASSERT (socket != INVALID_SOCKET)
-		FD_SET (socket, &readfds);
-		if(socket+1 > nfds)
-			nfds = socket+1;
+		pollfd entry = {};
+		entry.fd = ::DNSServiceRefSockFD (sdRefList[i]);
+		ASSERT (entry.fd != INVALID_SOCKET)
+		entry.events = POLLIN;
+		entries.add (entry);
 	}
 
 	bool anyActivity = false;
-	timeval timeout = {0, 0};
-	int result = ::select (nfds, &readfds, nullptr, nullptr, &timeout);
+	int result = ::poll (entries.getItems (), count, 0);
 	if(result > 0)
 	{
 		for(int i = 0; i < count; i++)
-			if(FD_ISSET (::DNSServiceRefSockFD (sdRefList[i]), &readfds))
+			if(entries[i].revents & (POLLIN | POLLHUP | POLLERR))
 			{
 				anyActivity = true;
 				::DNSServiceProcessResult (sdRefList[i]);

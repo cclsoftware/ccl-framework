@@ -18,4 +18,3 @@ msgstr "MP3 Dosyası"
 msgctxt "FileType"
 msgid "Wave File"
 msgstr "Wave Dosyası"
-

@@ -100,7 +100,7 @@ IAsyncOperation* CCL_API CocoaAudioPermissionProvider::requestPermission (String
 		});
 	}];
 
-	return return_shared<IAsyncOperation> (operation);
+	return operation;
 }
 
 //************************************************************************************************

@@ -1,4 +1,4 @@
-﻿//************************************************************************************************
+//************************************************************************************************
 //
 // This file is part of Crystal Class Library (R)
 // Copyright (c) 2026 CCL Software Licensing GmbH.
@@ -24,6 +24,9 @@
 #include "ccl/public/audio/cclaudiotypes.h"
 
 namespace CCL {
+
+/** \addtogroup ccl_audio
+@{ */
 
 //************************************************************************************************
 // AudioTransportEvent
@@ -196,6 +199,8 @@ interface IAudioTransport: IAudioTransportClock
 #ifdef _CCL_AUDIO_IID_SYMBOLS_ENABLED_
 DEFINE_IID (IAudioTransport, 0xc271d2b0, 0xce90, 0x4abd, 0x88, 0xd, 0xcd, 0xda, 0xd0, 0x18, 0xba, 0x50)
 #endif
+
+/** @} */
 
 } // namespace CCL
 

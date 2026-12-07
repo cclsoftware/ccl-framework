@@ -109,7 +109,7 @@ bool Navigator::CommandLink::toString (String& string, int flags) const
 
 bool Navigator::CommandLink::isVisible () const
 {
-	return (!visibilityParam || visibilityParam->getValue ().asBool ()) && !isUnavailable ();
+	return (!visibilityParam || visibilityParam->getValue ().asBool () || isShownTemporarily ()) && !isUnavailable ();
 }
 
 //************************************************************************************************
@@ -436,7 +436,10 @@ void Navigator::notify (ISubject* subject, MessageRef msg)
 		UnknownPtr<IParameter> param (subject);
 		if(param)
 			if(auto link = commandLinks.findIf<CommandLink> ([&] (const CommandLink& link) { return link.getVisibilityParam () == param; }))
+			{
+				link->isShownTemporarily (false);
 				updateCommandLinks ();
+			}
 	}
 	else if(msg == "updateCommandLinks")
 		updateCommandLinks ();
@@ -566,6 +569,7 @@ void Navigator::updateNavigation ()
 	paramList.byTag (Tag::kLocation)->setValue (Variant (location));
 
 	CommandLink* linkToSelect = nullptr;
+	bool tempLinksChanged = false;
 
 	ForEach (commandLinks, CommandLink, link)
 		bool isCurrent = link->getUrl () == currentUrl;
@@ -576,25 +580,31 @@ void Navigator::updateNavigation ()
 		
 		if(isCurrent)
 			linkToSelect = link;
+		else if(link->isShownTemporarily ())
+		{
+			link->isShownTemporarily (false);
+			tempLinksChanged = true;
+		}
 
 	EndFor
 
-	if(linkToSelect)
+	if(linkToSelect && !linkToSelect->isVisible () && linkToSelect->getVisibilityParam () && !linkToSelect->isUnavailable ())
 	{
-		if(!linkToSelect->isVisible () && linkToSelect->getVisibilityParam ())
-		{
-			linkToSelect->getVisibilityParam ()->setValue (true, true);
-			updateCommandLinks ();
-		}
-
-		UnknownPtr<IListParameter> linksParam (paramList.byTag (Tag::kCommandLinks));
-		linksParam->selectValue (Variant (linkToSelect->asUnknown ()));
+		linkToSelect->isShownTemporarily (true); // link stays officially hidden
+		tempLinksChanged = true;
 	}
+
+	if(tempLinksChanged)
+		updateCommandLinks (false); // selection is set below (previous selection might just have been hidden, must not trigger goHome)
+
+	UnknownPtr<IListParameter> linksParam (paramList.byTag (Tag::kCommandLinks));
+	if(linkToSelect)
+		linksParam->selectValue (Variant (linkToSelect->asUnknown ()));
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
 
-void Navigator::updateCommandLinks ()
+void Navigator::updateCommandLinks (bool restoreSelection)
 {
 	UnknownPtr<IListParameter> linksParam (paramList.byTag (Tag::kCommandLinks));
 	auto selectedLink = unknown_cast<CommandLink> (linksParam->getSelectedValue ().asUnknown ());
@@ -610,10 +620,13 @@ void Navigator::updateCommandLinks ()
 			removedSelected = true; // selected was hidden
 	}
 
-	if(removedSelected)
-		goHome ();
-	else if(selectedLink)
-		linksParam->selectValue (selectedLink->asUnknown (), true);
+	if(restoreSelection)
+	{
+		if(removedSelected)
+			goHome ();
+		else if(selectedLink)
+			linksParam->selectValue (selectedLink->asUnknown (), true);
+	}
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////

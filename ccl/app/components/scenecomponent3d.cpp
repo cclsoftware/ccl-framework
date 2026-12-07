@@ -1,7 +1,7 @@
 //************************************************************************************************
 //
 // This file is part of Crystal Class Library (R)
-// Copyright (c) 2025 CCL Software Licensing GmbH.
+// Copyright (c) 2026 CCL Software Licensing GmbH.
 // All Rights Reserved.
 //
 // Licensed for use under either:
@@ -110,29 +110,40 @@ tbool CCL_API SceneComponent3D::interpretCommand (const CommandMsg& msg)
 	if(!mainCamera.isValid ())
 		return false;
 
-	if(msg.checkOnly ())
-		return true;
-
 	if(msg.category == "Navigation")
 	{
 		constexpr CoordF kMoveStep = 1.f;
 		constexpr float kAngleStep = .01f;
 
+		float yaw = 0;
+		float pitch = 0;
+		CoordF move = 0;
+
 		if(msg.name == "Left")
-			turnCamera (-kAngleStep, 0);
+			yaw = -kAngleStep;
 		else if(msg.name == "Right")
-			turnCamera (kAngleStep, 0);
+			yaw = kAngleStep;
 
 		else if(msg.name == "Up")
-			moveCameraForward (kMoveStep);
+			move = kMoveStep;
 		else if(msg.name == "Down")
-			moveCameraForward (-kMoveStep);
+			move = -kMoveStep;
 
 		else if(msg.name == "Up Skip") // Cmd+Up
-			turnCamera (0, kAngleStep);
+			pitch = kAngleStep;
 		else if(msg.name == "Down Skip") // Cmd+Down
-			turnCamera (0, -kAngleStep);
+			pitch = -kAngleStep;
 
+		else
+			return false;
+
+		if(!msg.checkOnly ())
+		{
+			if(move != 0)
+				moveCameraForward (move);
+			else
+				turnCamera (yaw, pitch);
+		}
 		return true;
 	}
 

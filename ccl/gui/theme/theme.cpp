@@ -177,7 +177,8 @@ CStringPtr Theme::colorNames[kNumColors] =
 	"TooltipBackColor",		// kTooltipBackColor
 	"TooltipTextColor",		// kTooltipTextColor
 	"ListViewBackColor",	// kListViewBackColor
-	"PushButtonTextColor"	// kPushButtonTextColor
+	"PushButtonTextColor",	// kPushButtonTextColor
+	"LabelTextColor"		// kLabelTextColor
 };
 
 Color Theme::getDefaultColor (ThemeColorID which)
@@ -194,6 +195,7 @@ Color Theme::getDefaultColor (ThemeColorID which)
 	case kTooltipTextColor    : color = Colors::kBlack; break;
 	case kListViewBackColor   : color = Colors::kWhite; break;
 	case kPushButtonTextColor : color = Colors::kBlack; break;
+	case kLabelTextColor      : color = Colors::kBlack; break;
 	}
 	return color;
 }

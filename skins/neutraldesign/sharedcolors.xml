@@ -62,8 +62,8 @@
 			<ColorScheme.Color name="DarkWindowBackgroundColor"             color="$skin://hostapp/BaseColor08" invertedcolor="$skin://hostapp/BaseColor95" saturation="8:5" luminance="6" comment="Window backcolor (high contrast)"/>
 			<ColorScheme.Color name="DialogBackgroundColor"                 color="$skin://hostapp/BaseColor12" invertedcolor="$skin://hostapp/BaseColor95" saturation="8:5" luminance="6" comment="Dialog backcolor"/>
 			<ColorScheme.Color name="DialogBackgroundColorTransparent"      color="$skin://hostapp/BaseColor12" invertedcolor="$skin://hostapp/BaseColor95" alphavalue="00" saturation="8:5" luminance="6" comment="Transparent dialog backcolor for gradients"/>
-			<ColorScheme.Color name="DialogGroupColor"                      color="$skin://hostapp/BaseColor25" invertedcolor="$skin://hostapp/BaseColor95" alphavalue="50" saturation="6:4" luminance="5:10"/>
-			<ColorScheme.Color name="DialogGroupOutlineColor"               color="$skin://hostapp/BaseColor32" invertedcolor="$skin://hostapp/BaseColor100" alphavalue="25" saturation="5" luminance="10" contrast="1:3"/>
+			<ColorScheme.Color name="DialogGroupColor"                      color="$skin://hostapp/BaseColor25" invertedcolor="$skin://hostapp/BaseColor90" alphavalue="50" saturation="6:4" luminance="5:10"/>
+			<ColorScheme.Color name="DialogGroupOutlineColor"               color="$skin://hostapp/BaseColor32" invertedcolor="$skin://hostapp/BaseColor85" alphavalue="25" saturation="5" luminance="10" contrast="1:3"/>
 			<ColorScheme.Color name="EditBoxBackgroundColor"                color="$skin://hostapp/BaseColor00" invertedcolor="$skin://hostapp/BaseColor100" alphavalue="15" saturation="5" luminance="10" contrast="3:10" comment="15% Alpha"/>
 			<ColorScheme.Color name="EditBoxFocusBackgroundColor"           color="$skin://hostapp/BaseColor25" invertedcolor="$skin://hostapp/BaseColor85" saturation="10:5" luminance="10"/>
 			<ColorScheme.Color name="EditBoxOutlineColor"                   color="$skin://hostapp/BaseColor100" invertedcolor="$skin://hostapp/BaseColor00" alphavalue="15" saturation="5" luminance="10" contrast="30"/>

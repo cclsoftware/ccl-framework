@@ -49,6 +49,7 @@ ccl_list_append_once (ccltest_test_sources
 	${CCL_DIR}/test/graphics3dtest.cpp
 	${CCL_DIR}/test/graphicstest.cpp
 	${CCL_DIR}/test/guitest.cpp
+	${CCL_DIR}/test/jsontest.cpp
 	${CCL_DIR}/test/layouttest.cpp
 	${CCL_DIR}/test/localetest.cpp
 	${CCL_DIR}/test/nativefilesystemtest.cpp

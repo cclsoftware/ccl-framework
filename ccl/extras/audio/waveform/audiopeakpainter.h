@@ -1,4 +1,4 @@
-﻿//************************************************************************************************
+//************************************************************************************************
 //
 // This file is part of Crystal Class Library (R)
 // Copyright (c) 2026 CCL Software Licensing GmbH.
@@ -25,6 +25,9 @@
 #include "ccl/public/gui/graphics/igraphics.h"
 
 namespace CCL {
+
+/** \addtogroup ccl_audio
+@{ */
 
 interface IVisualStyle;
 class AudioPeakPainter;
@@ -359,6 +362,8 @@ void AudioPeakPainter::drawChannel (const TArgs& args, const Rect& rect, uint32 
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
+
+/** @} */
 
 } // namespace CCL
 

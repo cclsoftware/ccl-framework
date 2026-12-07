@@ -20,6 +20,7 @@
 #define _ccl_graphicsfactory_h
 
 #include "ccl/public/gui/graphics/ibitmap.h"
+#include "ccl/public/gui/graphics/iimage.h"
 #include "ccl/public/gui/graphics/igraphicspath.h"
 #include "ccl/public/gui/graphics/igradient.h"
 
@@ -107,8 +108,8 @@ namespace GraphicsFactory
 	/** Create image part. */
 	IImage* createImagePart (IImage* sourceImage, RectRef partRect);
 
-	/** Create container image. */
-	IImage* createMultiImage (IImage* images[], CString frameNames[], int count);
+	/** Create multi-resolution image or multi-frame image, as given by its type. */
+	IImage* createMultiImage (IImage* images[], CString frameNames[], int count, IImage::ImageType type = IImage::kMultiResolution);
 
 	/** Create bitmap with representations for multiple DPI scaling factors. */
 	IImage* createMultiResolutionBitmap (IImage* bitmaps[], float scaleFactors[], int count);

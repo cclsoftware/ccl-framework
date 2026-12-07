@@ -6,6 +6,11 @@ msgstr ""
 
 #: overlays.xml
 msgctxt "DialogFrameHeader"
+msgid " "
+msgstr " "
+
+#: overlays.xml
+msgctxt "DialogFrameHeader"
 msgid "$t"
 msgstr "$t"
 
@@ -13,6 +18,11 @@ msgstr "$t"
 msgctxt "DialogFrameHeader"
 msgid "$title"
 msgstr "$title"
+
+#: overlays.xml
+msgctxt "DialogFrameHeader"
+msgid "Close"
+msgstr "Chiudi"
 
 #: euladialog.xml
 msgctxt "EULADialog"

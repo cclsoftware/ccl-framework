@@ -1,4 +1,4 @@
-﻿//************************************************************************************************
+//************************************************************************************************
 //
 // This file is part of Crystal Class Library (R)
 // Copyright (c) 2026 CCL Software Licensing GmbH.
@@ -24,6 +24,9 @@
 #include "ccl/public/storage/filetype.h"
 
 namespace CCL {
+
+/** \addtogroup ccl_audio
+@{ */
 
 interface IStream;
 
@@ -57,6 +60,8 @@ protected:
 	/** Read just the peak envelope chunk into the peak buffer. */
 	virtual bool readChunk (IStream& stream);
 };
+
+/** @} */
 
 } // namespace CCL
 

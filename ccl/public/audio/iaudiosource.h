@@ -25,6 +25,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 interface IProgressNotify;
 
 //************************************************************************************************
@@ -387,6 +390,8 @@ inline AudioContentFormat& AudioContentFormat::makeFloat (AudioFloatType floatTy
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
+
+/** @} */
 
 } // namespace CCL
 

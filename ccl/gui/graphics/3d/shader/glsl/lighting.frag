@@ -18,7 +18,7 @@
 
 #include "glslshader.h"
 
-precision mediump float;
+precision highp float;
 
 struct AmbientLight
 {
@@ -57,6 +57,9 @@ uniform struct LightBuffer
 vec3 getBlinnPhongLightColor (in vec3 color, in vec3 lightDirection, in vec3 viewDirection, in vec3 normal, in float shininess)
 {
 	vec3 diffuseColor = color * max (0.f, dot (normalize (lightDirection), normalize (normal)));
+	
+	if(shininess <= 0.f)
+		return diffuseColor;
 	
 	float specularStrength = min (0.5f, shininess);
 	vec3 halfwayDirection = normalize (lightDirection + viewDirection);

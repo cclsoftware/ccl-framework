@@ -44,6 +44,12 @@ Graphics Implementation
      - Yes, implemented
      - Yes, implemented
 
+   * - WebAssembly
+     - `Skia`_ (with `WebGL`_ backend via `Emscripten`_)
+     - Primitives (+), Composition (+)
+     - Yes, via PDF opened in new browser tab
+     - Yes, via PDF opened in new browser tab
+
    * - Embedded
      - Software rendering (RGB565, RGBA, Monochrome)
      - Primitives (-), Composition (-)

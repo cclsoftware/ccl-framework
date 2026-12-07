@@ -51,6 +51,9 @@ float3 getBlinnPhongLightColor (float3 color, float3 lightDirection, float3 view
 {
 	float3 diffuseColor = color * max (0, dot (normalize (lightDirection), normalize (normal)));
 	
+	if(shininess <= 0.f)
+		return diffuseColor;
+	
 	float specularStrength = min (0.5f, shininess);
 	float3 halfwayDirection = normalize (lightDirection + viewDirection);
 	float specular = pow (max (dot (halfwayDirection, normalize (normal)), 0.0), shininess);

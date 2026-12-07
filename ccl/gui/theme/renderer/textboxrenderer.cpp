@@ -201,8 +201,7 @@ void TextBoxRenderer::applyVisualStyle (RenderAtomTransaction& transaction)
 			textAtom.setBrush (SolidBrush (disabledTextColor));
 	}
 
-	textAtom.setMinFontSize (visualStyle->getMetric<float> (LegacyStyleID::kScaleTextMinFont, 6));
-	textAtom.setMaxFontSize (visualStyle->getMetric<float> (LegacyStyleID::kScaleTextMaxFont, 100));
+	applyLegacyFontSizeLimits (textAtom);
 	END_LEGACY_STYLES_ENABLED_BLOCK
 	#endif
 

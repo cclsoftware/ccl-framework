@@ -30,6 +30,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 //************************************************************************************************
 // IAudioRecordHandler
 /**	Provides the sinks for the takes of an AudioRecorder and is told when a take is done.
@@ -175,6 +178,8 @@ protected:
 	// AudioProcessorBase
 	void onActiveChanged (bool state) override;
 };
+
+/** @} */
 
 } // namespace CCL
 

@@ -1526,7 +1526,7 @@ bool EditBox::handleKeyDown (const KeyEvent& e)
 				return true;
 			}
 		}
-		break;
+		return true;
 
 	case VKey::kDown :
 		{
@@ -1559,7 +1559,7 @@ bool EditBox::handleKeyDown (const KeyEvent& e)
 				return true;
 			}
 		}
-		break;
+		return true;
 
 	case VKey::kHome :
 		if(const ITextLayout* textLayout = getTextLayout ())
@@ -1680,7 +1680,7 @@ bool EditBox::handleKeyDown (const KeyEvent& e)
 				return true;
 			}
 		}
-		break;
+		return true;
 
 	case VKey::kEscape :
 	case VKey::kEnter :
@@ -2100,44 +2100,72 @@ tbool CCL_API EditBox::interpretCommand (const CommandMsg& msg)
 	if(shouldUseNativeControl () || !isEditing ())
 		return SuperClass::interpretCommand (msg);
 
-	if(msg.category == "Edit" && !msg.checkOnly ())
+	if(msg.category == "Edit")
 	{
 		if(msg.name == "Undo")
 		{
+			if(msg.checkOnly ())
+				return undoHandler->canUndo ();
+
 			undoHandler->undo ();
 			return true;
 		}
 		else if(msg.name == "Redo")
 		{
+			if(msg.checkOnly ())
+				return undoHandler->canRedo ();
+
 			undoHandler->redo ();
 			return true;
 		}
 		else if(msg.name == "Paste")
 		{
+			if(msg.checkOnly ())
+			{
+				String text;
+				return Clipboard::instance ().getText (text);
+			}
+
 			paste ();
 			return true;
 		}
 		else if(msg.name == "Select All")
 		{
+			if(msg.checkOnly ())
+				return !plainTextCache.isEmpty ();
+
 			selectAll ();
 			return true;
 		}
+
 		if(msg.name == "Delete")
 		{
+			if(msg.checkOnly ())
+				return isTextSelected ();
+
 			if(isTextSelected ())
 				deleteSelection ();
+
 			return true;
 		}
 		else if(msg.name == "Cut")
 		{
+			if(msg.checkOnly ())
+				return isTextSelected ();
+
 			if(isTextSelected ())
 				cutSelection ();
+
 			return true;
 		}
 		else if(msg.name == "Copy")
 		{
+			if(msg.checkOnly ())
+				return isTextSelected ();
+
 			if(isTextSelected ())
 				copySelection ();
+
 			return true;
 		}
 	}

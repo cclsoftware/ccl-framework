@@ -28,8 +28,6 @@
 
 #include "ccl/gui/system/animation.h"
 
-#include "ccl/base/message.h"
-
 #include "ccl/public/math/mathprimitives.h"
 
 #include "core/public/corestringbuffer.h"
@@ -82,6 +80,8 @@ BEGIN_TYPELIB_MEMBERS (RenderAtom)
 	ADD_TYPELIB_MEMBER_COLOR (AtomPropertyID::kContrastColorAlphaBlend)
 	ADD_TYPELIB_MEMBER_IMAGE (AtomPropertyID::kImage)
 	ADD_TYPELIB_MEMBER_METRIC (AtomPropertyID::kImageFrame)
+	ADD_TYPELIB_MEMBER_METRIC (AtomPropertyID::kMinFontSize)
+	ADD_TYPELIB_MEMBER_METRIC (AtomPropertyID::kMaxFontSize)
 END_TYPELIB_MEMBERS (RenderAtom)
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -126,11 +126,10 @@ RenderAtom::RenderAtom (StringID name, int tag)
 
 RenderAtom::~RenderAtom ()
 {
-	if(wasAnimationRunning ())
+	if(hasBeenAnimated ())
 		AnimationManager::instance ().removeTarget (this);
 
 	delete contrastHelper;
-	textLayout.release ();
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -307,23 +306,11 @@ void RenderAtom::draw (IGraphics& graphics, const UpdateRgn& updateRgn)
 		if(isBrushBackdrop () && brush.isVisible ())
 			graphics.fillRect (contentRect, brush);
 
+		// the image is shared between atoms: select this atom's frame before reading its size
+		if(image->getType () != Image::kMultiResolution)
+			image->setCurrentFrame (imageFrame);
+
 		Image* resolvedImage = image;
-		int frameToDraw = imageFrame;
-
-		// A MultiImage is used for two purposes:
-		//   - frames of equal size represent states: imageFrame selects the frame
-		//   - frames of different sizes are resolutions of the same image (icon set): ImageResolutionSelector
-		//     picks the best fitting one below, and imageFrame applies to that (it may be a filmstrip itself)
-		MultiImage* multiImage = ccl_cast<MultiImage> (resolvedImage);
-		if(multiImage && multiImage->getFrameCount () > 0 && multiImage->hasUniformFrameSize ())
-		{
-			if(Image* frame = multiImage->getFrame (ccl_bound<int> (imageFrame, 0, multiImage->getFrameCount () - 1)))
-			{
-				resolvedImage = frame;
-				frameToDraw = frame->getCurrentFrame (); // imageFrame was consumed by the state selection
-			}
-		}
-
 		RectF src (resolvedImage->getSizeF ());
 		RectF dst (contentRect);
 
@@ -342,7 +329,7 @@ void RenderAtom::draw (IGraphics& graphics, const UpdateRgn& updateRgn)
 			src.setSize (dst.getSize ());
 		else
 		{
-			ImageResolutionSelector s (resolvedImage, rectFToInt (contentRect), scaleMode, frameToDraw);
+			ImageResolutionSelector s (resolvedImage, rectFToInt (contentRect), scaleMode, imageFrame);
 			resolvedImage = s.bestImage;
 			src = rectIntToF (s.srcRect);
 			if(preserveAspectRatio)
@@ -441,10 +428,7 @@ RenderAtom::ColorContrastHelper& RenderAtom::getColorContrastHelper ()
 
 bool RenderAtom::hasDefinedContrast () const
 {
-	if(contrastHelper == nullptr)
-		return false;
-
-	return contrastHelper->getContrastColorBright ().isVisible () || contrastHelper->getContrastColorAlphaBlend ().isVisible (); // matches ColorContrastHelper::getForegroundColor ()
+	return contrastHelper && contrastHelper->hasDefinedContrast ();
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -671,41 +655,36 @@ void RenderAtom::updateFromVisualStyle (RenderAtomTransaction& transaction, cons
 		addAnimation (AtomPropertyID::kImageFrame);
 	}
 
-	auto getStyleBrush = [this, icontext] (const VisualStyle& style, CStringPtr propertyName) -> Brush
-	{
-		AtomPropertyName atomPropertyName (name, propertyName);
-		if(IGradient* gradient = style.getGradient (atomPropertyName, icontext))
-			return GradientBrush (gradient);
-		else
-		{
-			Color color = Colors::kTransparentBlack;
-			style.getColor (color, atomPropertyName, icontext);
-			return SolidBrush (color);
-		}
-	};
-
-	auto getStyleColor = [this, icontext] (const VisualStyle& style, CStringPtr propertyName)
+	auto resolveColor = [this, &style, icontext] (CStringPtr propertyName)
 	{
 		Color result = Colors::kTransparentBlack;
-		style.getColor (result, AtomPropertyName (name, propertyName), icontext);
+		getStyleColor (result, style, propertyName, icontext);
 		return result;
 	};
 
-	setBrush (getStyleBrush (style, AtomPropertyID::kColor));
+	auto resolveBrush = [this, &style, icontext, &resolveColor] (CStringPtr propertyName) -> Brush
+	{
+		if(IGradient* gradient = style.getGradient (AtomPropertyName (name, propertyName), icontext))
+			return GradientBrush (gradient);
+		else
+			return SolidBrush (resolveColor (propertyName));
+	};
 
-	Color color = getStyleColor (style, AtomPropertyID::kContrastColorBright);
+	setBrush (resolveBrush (AtomPropertyID::kColor));
+
+	Color color = resolveColor (AtomPropertyID::kContrastColorBright);
 	if(contrastHelper || color.isVisible ())
 		getColorContrastHelper ().setContrastColorBright (color);
 
-	color = getStyleColor (style, AtomPropertyID::kContrastColorDark);
+	color = resolveColor (AtomPropertyID::kContrastColorDark);
 	if(contrastHelper || color.isVisible ())
 		getColorContrastHelper ().setContrastColorDark (color);
 
-	color = getStyleColor (style, AtomPropertyID::kContrastColorTransparent);
+	color = resolveColor (AtomPropertyID::kContrastColorTransparent);
 	if(contrastHelper || color.isVisible ())
 		getColorContrastHelper ().setContrastColorTransparent (color);
 
-	color = getStyleColor (style, AtomPropertyID::kContrastColorAlphaBlend);
+	color = resolveColor (AtomPropertyID::kContrastColorAlphaBlend);
 	if(contrastHelper || color.isVisible ())
 		getColorContrastHelper ().setContrastColorAlphaBlend (color);
 
@@ -732,7 +711,7 @@ void RenderAtom::updateFromVisualStyle (RenderAtomTransaction& transaction, cons
 
 	Color borderColor (borderPen.getColor ());
 	borderColor.setAlphaF (0.f);
-	style.getColor (borderColor, AtomPropertyName (name, AtomPropertyID::kBorderColor), icontext);
+	getStyleColor (borderColor, style, AtomPropertyID::kBorderColor, icontext);
 	borderPen.setColor (borderColor);
 	CoordF borderWidth = 1.f;
 	style.getMetric (borderWidth, AtomPropertyName (name, AtomPropertyID::kBorderWidth), icontext);
@@ -748,16 +727,22 @@ void RenderAtom::updateFromVisualStyle (RenderAtomTransaction& transaction, cons
 	style.getMetric (offsetX, AtomPropertyName (name, AtomPropertyID::kOffsetX), icontext);
 	offsetY = 0.f;
 	style.getMetric (offsetY, AtomPropertyName (name, AtomPropertyID::kOffsetY), icontext);
-	imageFrame = 0;
+
 	float frameValue = 0.f;
 	style.getMetric (frameValue, AtomPropertyName (name, AtomPropertyID::kImageFrame), icontext);
 	imageFrame = int(frameValue);
+
+	minFontSize = -1.f;
+	style.getMetric (minFontSize, AtomPropertyName (name, AtomPropertyID::kMinFontSize), icontext);
+	maxFontSize = -1.f;
+	style.getMetric (maxFontSize, AtomPropertyName (name, AtomPropertyID::kMaxFontSize), icontext);
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
 
 void RenderAtom::finalizeVisualStyleUpdate (const RenderAtomTransaction& transaction)
 {
+	ScopedFlag<kInvalidationSuspended> suspendInvalidation (options);
 	updateGradientSize ();
 
 	for(const RenderAtomTransaction::PendingAnimation& pending : transaction.animations)
@@ -775,14 +760,14 @@ void RenderAtom::finalizeVisualStyleUpdate (const RenderAtomTransaction& transac
 					newAnimation->setStartValue (pending.startValue);
 					newAnimation->setEndValue (endValue);
 					AnimationManager::instance ().addAnimation (this, pending.propertyId, newAnimation, AnimationManager::kManualTargetRemoval);
-					wasAnimationRunning (true);
+					hasBeenAnimated (true);
 					setProperty (pending.propertyId, pending.startValue);
 				}
 			}
-			else if(wasAnimationRunning ())
+			else if(hasBeenAnimated ())
 			{
-				AnimationManager::instance ().removeAnimation (this, pending.propertyId);
-				setProperty (pending.propertyId, endValue);
+				if(AnimationManager::instance ().removeAnimation (this, pending.propertyId) == kResultOk)
+					setProperty (pending.propertyId, endValue);
 			}
 		}
 	}
@@ -912,7 +897,9 @@ tbool CCL_API RenderAtom::setProperty (MemberID propertyId, const Variant& var)
 	else if(propertyId == AtomPropertyID::kImageFrame)
 		imageFrame = var.asInt ();
 
-	invalidate ();
+	if(!invalidationSuspended ())
+		invalidate ();
+
 	return true;
 }
 
@@ -940,4 +927,11 @@ Color RenderAtom::ColorContrastHelper::getForegroundColor (ColorRef backgroundCo
 	}
 
 	return backgroundColor;
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
+
+bool RenderAtom::ColorContrastHelper::hasDefinedContrast () const
+{
+	return getContrastColorBright ().isVisible () || getContrastColorAlphaBlend ().isVisible ();
 }

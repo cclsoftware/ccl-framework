@@ -34,6 +34,20 @@ using namespace Json;
 // Json::Parser
 //************************************************************************************************
 
+bool Parser::appendUTF8 (TextBuffer& string, uchar32 codePoint)
+{
+	unsigned char charBuffer[6] = {0};
+	int numBytes = UTFCodec::encodeUTF8 (codePoint, charBuffer, 6);
+	if(numBytes <= 0)
+		return false;
+
+	for(int i = 0; i < numBytes; i++)
+		string.append (charBuffer[i]);
+	return true;
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
+
 Parser::Parser (IO::Stream* stream, AttributeHandler* attributeHandler, ErrorHandler* errorHandler, bool json5Enabled)
 : TextParser (stream),
   attributeHandler (attributeHandler),
@@ -88,6 +102,8 @@ bool Parser::match (CStringPtr string)
 
 bool Parser::readString (TextBuffer& string, bool isKey)
 {
+	constexpr uchar32 kReplacementCharacter = 0xFFFD;
+
 	bool singleQuoted = false;
 	bool doubleQuoted = false;
 	
@@ -144,31 +160,41 @@ bool Parser::readString (TextBuffer& string, bool isKey)
 					case 't':	string.append ('\t'); break;
 					case 'u':
 					{
-						// 4 hex digits (specifying a unicode character) must follow
-						// (note: code points higher than 0xFFFF have to be repesented by two \uxxxx sequences)
+						// 4 hex digits (specifying a UTF-16 code unit) must follow.
+						// Code points above 0xFFFF are represented by a surrogate pair (two \\uXXXX sequences),
+						// unpaired surrogates are rejected, \\u0000 is replaced by U+FFFD.
 						uchar32 codePoint = 0;
-						for(int i = 0; i < 4; i++)
+						if(!readHexCodeUnit (codePoint))
+							return false;
+
+						if(Core::Text::UTFCodec::isHighSurrogateUTF16 (uchar(codePoint)))
 						{
-							char digit = readChar ();
-							int hexValue = StringParser::getHexValue (digit);
-							if(hexValue >= 0)
-								codePoint = (codePoint << 4) + hexValue;
-							else
+							// the low surrogate must follow immediately as another \\uXXXX sequence
+							uchar32 lowSurrogate = 0;
+							if(readChar () != '\\' || readChar () != 'u')
 							{
-								onError ("4 hex digits expected after \\u.");
+								onError ("Unpaired surrogate after \\u.");
 								return false;
 							}
-						}
+							if(!readHexCodeUnit (lowSurrogate))
+								return false;
 
-						// encode character as UTF-8 byte sequence
-						unsigned char charBuffer[6] = {0};
-						int numBytes = codePoint = 0 ? 0 : Text::UTFCodec::encodeUTF8 (codePoint, charBuffer, 6);
-						if(numBytes > 0)
-						{
-							for(int i = 0; i < numBytes; i++)
-								string.append (charBuffer[i]);
+							if(!Core::Text::UTFCodec::isLowSurrogateUTF16 (uchar(lowSurrogate)))
+							{
+								onError ("Unpaired surrogate after \\u.");
+								return false;
+							}
+							codePoint = Core::Text::UTFCodec::makeSurrogatePairUTF16 (uchar(codePoint), uchar(lowSurrogate));
 						}
-						else
+						else if(Core::Text::UTFCodec::isLowSurrogateUTF16 (uchar(codePoint)))
+						{
+							onError ("Unpaired surrogate after \\u.");
+							return false;
+						}
+						else if(codePoint == 0)
+							codePoint = kReplacementCharacter; // a NUL byte would truncate the C string
+
+						if(!appendUTF8 (string, codePoint))
 						{
 							onError ("Illegal character code after \\u.");
 							return false;
@@ -184,6 +210,26 @@ bool Parser::readString (TextBuffer& string, bool isKey)
 
 	onError ("Unexpected end of string.");
 	return false;
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
+
+bool Parser::readHexCodeUnit (uchar32& codeUnit)
+{
+	codeUnit = 0;
+	for(int i = 0; i < 4; i++)
+	{
+		char digit = readChar ();
+		int hexValue = StringParser::getHexValue (digit);
+		if(hexValue >= 0)
+			codeUnit = (codeUnit << 4) + hexValue;
+		else
+		{
+			onError ("4 hex digits expected after \\u.");
+			return false;
+		}
+	}
+	return true;
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////

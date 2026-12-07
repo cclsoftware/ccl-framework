@@ -114,7 +114,15 @@ int Text::convertToCString (char cString[], int cStringSize, TextEncoding encodi
 		return -1;
 	if(result != cString)
 	{
-		ASSERT (cString == nullptr)
+		// libunistring allocates a new buffer if the result doesn't fit
+		if(cString && cStringSize > 0)
+		{
+			size_t copyLength = ccl_min<size_t> (length, cStringSize - 1);
+			::memcpy (cString, result, copyLength);
+			cString[copyLength] = '\0';
+			string_free (result);
+			return int(copyLength + 1);
+		}
 		string_free (result);
 		if(uString && uString[uStringLength - 1] != '\0')
 			return int(length + 1);
@@ -147,7 +155,15 @@ int Text::convertToUnicode (uchar uString[], int uStringSize, TextEncoding encod
 		return -1;
 	if(result != uString)
 	{
-		ASSERT (uString == nullptr)
+		// libunistring allocates a new buffer if the result doesn't fit
+		if(uString && uStringSize > 0)
+		{
+			size_t copyLength = ccl_min<size_t> (length, uStringSize - 1);
+			::memcpy (uString, result, copyLength * sizeof(uchar));
+			uString[copyLength] = '\0';
+			string_free (result);
+			return int(copyLength + 1);
+		}
 		string_free (result);
 		if(cString && cString[cStringLength - 1] != '\0')
 			return int(length + 1);

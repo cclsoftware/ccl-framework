@@ -28,6 +28,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 using Core::AudioFloatType;
 using Core::kAudioFloat32;
 using Core::kAudioFloat64;
@@ -71,6 +74,8 @@ namespace SpeakerDef
 {
 	using namespace Core::SpeakerDef;
 }
+
+/** @} */
 
 } // namespace CCL
 

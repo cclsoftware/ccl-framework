@@ -23,6 +23,9 @@
 
 namespace CCL {
 
+/** \addtogroup ccl_audio
+@{ */
+
 //************************************************************************************************
 // AudioProcessContext
 /**	Context information for one audio processing block. */
@@ -142,6 +145,8 @@ interface IAudioDisplayLatency: IUnknown
 #ifdef _CCL_AUDIO_IID_SYMBOLS_ENABLED_
 DEFINE_IID (IAudioDisplayLatency, 0x951d32a, 0x1809, 0x4c67, 0x8b, 0x11, 0x5c, 0x69, 0xbd, 0x5c, 0x1e, 0xdc)
 #endif
+
+/** @} */
 
 } // namespace CCL
 

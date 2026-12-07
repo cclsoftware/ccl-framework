@@ -1,4 +1,9 @@
 #: ./overlays.xml
+msgctxt "DialogFrameHeader"
+msgid " "
+msgstr ""
+
+#: ./overlays.xml
 msgctxt "Standard.ColorPickerPopup"
 msgid "#"
 msgstr ""
@@ -16,6 +21,11 @@ msgstr ""
 #: ./overlays.xml
 msgctxt "ProgressDialogView"
 msgid "Cancel"
+msgstr ""
+
+#: ./overlays.xml
+msgctxt "DialogFrameHeader"
+msgid "Close"
 msgstr ""
 
 #: ./tutorialviewer.xml

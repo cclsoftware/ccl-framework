@@ -115,6 +115,17 @@ EM_JS (void, enableWindowResize, (CStringPtr id, bool state),
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
 
+EM_JS (bool, registerVisualViewportTarget, (),
+{
+	// make the visual viewport available as event target "!visualviewport" for emscripten_set_resize_callback
+	if(!window.visualViewport)
+		return false;
+	specialHTMLTargets["!visualviewport"] = window.visualViewport;
+	return true;
+});
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
+
 EM_JS (void, maximizeWindowElement, (CStringPtr id),
 {
 	var element = CCL.getFrameElement (UTF8ToString (id));
@@ -202,19 +213,68 @@ EM_JS (void, enablePopover, (CStringPtr id),
 	if(element)
 	{
 		// show the popup after mouse up and click events have been processed
-		setTimeout (() => 
+		var showPopover = () =>
 		{
-			requestAnimationFrame (() => 
+			setTimeout (() =>
 			{
-				element.setAttribute ("popover", "auto");
-				element.showPopover ();
-			});
-		}, 50);
-		
+				requestAnimationFrame (() =>
+				{
+					if(!element.isConnected) // closed in the meantime
+						return;
+					element.setAttribute ("popover", "auto");
+					element.showPopover ();
+				});
+			}, 50);
+		};
+
+		// a release after the popover opened would be taken as a click outside and close it again (light dismiss)
+		if(CCL.pressedPointerButtons != 0)
+			CCL.callAfterPointerRelease (showPopover);
+		else
+			showPopover ();
+
 		element.addEventListener ('toggle', (e) => 
 		{
 			CCL.onJSEvent ('toggle', UTF8ToString (id), e.newState);
 		});
+	}
+});
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
+
+EM_JS (void, beginModalWindow, (CStringPtr id),
+{
+	// block input to all other windows; remember which ones to unblock when the modal window ends
+	var element = CCL.getFrameElement (UTF8ToString (id));
+	if(element)
+	{
+		var blockedIds = [];
+		for(const other of document.querySelectorAll ('.window'))
+		{
+			if(other !== element && !other.inert)
+			{
+				other.inert = true;
+				blockedIds.push (other.id);
+			}
+		}
+		element.dataset.blockedWindows = blockedIds.join (' ');
+	}
+});
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
+
+EM_JS (void, endModalWindow, (CStringPtr id),
+{
+	var element = CCL.getFrameElement (UTF8ToString (id));
+	if(element && element.dataset.blockedWindows)
+	{
+		for(const blockedId of element.dataset.blockedWindows.split (' '))
+		{
+			var other = document.getElementById (blockedId);
+			if(other)
+				other.inert = false;
+		}
+		delete element.dataset.blockedWindows;
 	}
 });
 
@@ -394,7 +454,12 @@ IAsyncOperation* Dialog::showPlatformDialog (IWindow* parent)
 	
 	attached (this);
 	show ();
-	
+
+	// popup selectors handle clicks into other windows themselves (see WasmWindow::onMouseDown),
+	// an inert window would pass the release of the opening click to the document (browser context menu)
+	if(!style.isCustomStyle (Styles::kWindowBehaviorPopupSelector))
+		beginModalWindow (id);
+
 	AsyncOperation* operation = NEW AsyncOperation;
 	operation->setState (AsyncOperation::kStarted);
 	setDialogOperation (operation);
@@ -419,6 +484,8 @@ tbool CCL_API WasmDialog::close ()
 	if(onClose ())
 	{
 		SharedPtr<WasmDialog> guard (this);
+
+		endModalWindow (id); // before completing the operation, which might open the next modal window
 
 		if(dialogOperation)
 		{
@@ -601,6 +668,9 @@ void CCL_API WasmWindow::maximize (tbool state)
 		savedSize = getSize ();
 		maximizeWindowElement (id);
 		emscripten_set_resize_callback (EMSCRIPTEN_EVENT_TARGET_WINDOW, this, false, onPageResized);
+		// Safari doesn't fire a window 'resize' event for page zoom, but the visual viewport does (also for pinch zoom)
+		if(registerVisualViewportTarget ())
+			emscripten_set_resize_callback ("!visualviewport", this, false, onPageResized);
 		Rect rect;
 		Desktop.getMonitorSize (rect, 0, false);
 		setFrameSize (rect);
@@ -613,6 +683,7 @@ void CCL_API WasmWindow::maximize (tbool state)
 			savedSize.setEmpty ();
 		}
 		emscripten_html5_remove_event_listener (EMSCRIPTEN_EVENT_TARGET_WINDOW, this, EMSCRIPTEN_EVENT_RESIZE, (void*)onPageResized);
+		emscripten_html5_remove_event_listener ("!visualviewport", this, EMSCRIPTEN_EVENT_RESIZE, (void*)onPageResized);
 	}
 }
 
@@ -1169,6 +1240,10 @@ bool WasmWindow::onDragStartEvent (int x, int y)
 	if(isResizingWindow ())
 		return false;
 
+	// a mouse handler started by the delayed mouse down is still tracking, another mouse down would restart it
+	if(mouseDownEventSent && getMouseHandler ())
+		return false;
+
 	MouseEvent event (MouseEvent::kMouseDown, {x, y}, 0, System::GetProfileTime ());
 	if(event.where.isNull ())
 	{
@@ -1300,11 +1375,18 @@ bool WasmWindow::onFocus (const FocusEvent& event)
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
 
+double WasmWindow::toEventTime (double timestamp)
+{
+	return timestamp / 1000.; // browser timestamps are in milliseconds, GUI events use seconds
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
+
 bool WasmWindow::onMouseDownEvent (int eventType, const EmscriptenMouseEvent* mouseEvent, void* data)
 {
 	WasmWindow* This = static_cast<WasmWindow*> (data);
 	Point p (mouseEvent->targetX, mouseEvent->targetY);
-	MouseEvent event (MouseEvent::kMouseDown, p, 0, mouseEvent->timestamp);
+	MouseEvent event (MouseEvent::kMouseDown, p, 0, toEventTime (mouseEvent->timestamp));
 	VKey::fromSystemModifiers (event.keys, mouseEvent->ctrlKey, mouseEvent->shiftKey, mouseEvent->altKey, false, mouseEvent->buttons);
 
 	if(mouseEvent->button == 0)
@@ -1338,7 +1420,7 @@ bool WasmWindow::onMouseUpEvent (int eventType, const EmscriptenMouseEvent* mous
 	}
 
 	Point p (mouseEvent->targetX, mouseEvent->targetY);
-	MouseEvent event (MouseEvent::kMouseUp, p, 0, mouseEvent->timestamp);
+	MouseEvent event (MouseEvent::kMouseUp, p, 0, toEventTime (mouseEvent->timestamp));
 	VKey::fromSystemModifiers (event.keys, mouseEvent->ctrlKey, mouseEvent->shiftKey, mouseEvent->altKey, false, mouseEvent->buttons);
 
 	if(mouseEvent->button == 0)
@@ -1365,7 +1447,7 @@ bool WasmWindow::onDoubleClickEvent (int eventType, const EmscriptenMouseEvent* 
 {
 	WasmWindow* This = static_cast<WasmWindow*> (data);
 	Point p (mouseEvent->targetX, mouseEvent->targetY);
-	MouseEvent event (MouseEvent::kMouseDown, p, 0, mouseEvent->timestamp);
+	MouseEvent event (MouseEvent::kMouseDown, p, 0, toEventTime (mouseEvent->timestamp));
 	VKey::fromSystemModifiers (event.keys, mouseEvent->ctrlKey, mouseEvent->shiftKey, mouseEvent->altKey, false, mouseEvent->buttons);
 	event.doubleClicked = 1;
 	This->mouseDownEventSent = true;
@@ -1378,7 +1460,7 @@ bool WasmWindow::onMouseMoveEvent (int eventType, const EmscriptenMouseEvent* mo
 {
 	WasmWindow* This = static_cast<WasmWindow*> (data);
 	Point p = Point (mouseEvent->targetX, mouseEvent->targetY);
-	MouseEvent event (MouseEvent::kMouseMove, p, 0, mouseEvent->timestamp);
+	MouseEvent event (MouseEvent::kMouseMove, p, 0, toEventTime (mouseEvent->timestamp));
 	VKey::fromSystemModifiers (event.keys, mouseEvent->ctrlKey, mouseEvent->shiftKey, mouseEvent->altKey, false, mouseEvent->buttons);
 	bool handled = This->onMouseMove (event);
 	return handled;
@@ -1399,7 +1481,7 @@ bool WasmWindow::onMouseEnterEvent (int eventType, const EmscriptenMouseEvent* m
 {
 	WasmWindow* This = static_cast<WasmWindow*> (data);
 	Point p (mouseEvent->targetX, mouseEvent->targetY);
-	MouseEvent event (MouseEvent::kMouseEnter, p, 0, mouseEvent->timestamp);
+	MouseEvent event (MouseEvent::kMouseEnter, p, 0, toEventTime (mouseEvent->timestamp));
 	VKey::fromSystemModifiers (event.keys, mouseEvent->ctrlKey, mouseEvent->shiftKey, mouseEvent->altKey, false, mouseEvent->buttons);
 	return This->onMouseEnter (event);
 }
@@ -1410,7 +1492,7 @@ bool WasmWindow::onMouseLeaveEvent (int eventType, const EmscriptenMouseEvent* m
 {
 	WasmWindow* This = static_cast<WasmWindow*> (data);
 	Point p (mouseEvent->targetX, mouseEvent->targetY);
-	MouseEvent event (MouseEvent::kMouseLeave, p, 0, mouseEvent->timestamp);
+	MouseEvent event (MouseEvent::kMouseLeave, p, 0, toEventTime (mouseEvent->timestamp));
 	VKey::fromSystemModifiers (event.keys, mouseEvent->ctrlKey, mouseEvent->shiftKey, mouseEvent->altKey, false, mouseEvent->buttons);
 	return This->onMouseLeave (event);
 }
@@ -1489,7 +1571,17 @@ bool WasmWindow::onPageResized (int eventType, const EmscriptenUiEvent* uiEvent,
 	WasmWindow* This = static_cast<WasmWindow*> (data);
 	if(This->isConfigured () && This->maximized ())
 	{
-		Rect size (0, 0, uiEvent->windowInnerWidth, uiEvent->windowInnerHeight);
+		// use the layout viewport size (Desktop.getMonitorSize) rather than window.innerWidth/innerHeight: while pinch-zoomed,
+		// Safari on iOS reports the visual viewport size there, but the page and our window element keep their layout size
+		Rect size;
+		Desktop.getMonitorSize (size, 0, false);
+
+		// skip unchanged sizes: setFrameSize () invalidates the whole window, and the visual viewport also
+		// fires resize events that don't change the page size (e.g. pinch zoom, on-screen keyboard)
+		Rect currentSize;
+		This->getUserSize (currentSize);
+		if(currentSize.getWidth () == size.getWidth () && currentSize.getHeight () == size.getHeight () - This->getTitleBarHeight ())
+			return false;
 		This->setFrameSize (size);
 	}
 	return false; // don't swallow
@@ -1526,7 +1618,7 @@ bool WasmWindow::onTouchEvent (int eventType, const EmscriptenTouchEvent* touchE
 	int numTouches = touchEvent->numTouches;
 	int endedCount = 0;
 	int beganCount = 0;
-	int64 time = int64(touchEvent->timestamp);
+	int64 time = System::GetSystemTicks (); // gesture recognition compares with this clock
 
 	for(int i = 0; i < numTouches; i++)
 	{
@@ -1570,8 +1662,39 @@ bool WasmWindow::onTouchEvent (int eventType, const EmscriptenTouchEvent* touchE
 	KeyState keyState;
 	GUI.getKeyState (keyState);
 	TouchEvent event (touchCollection, touchEventType, keyState, TouchEvent::kTouchInput);
-	event.eventTime = time;
+	event.eventTime = toEventTime (touchEvent->timestamp);
 	This->getTouchInputState ().processTouches (event);
 
-	return true;
+	// leave pinch zoom to the browser if no view handles multi-touch gestures
+	if(beganCount > 0 && numTouches - endedCount >= 2 && !This->isBrowserGesture () && !This->hasMultiTouchGesture (event))
+	{
+		This->getTouchInputState ().discardTouches (false, true);
+		This->isBrowserGesture (true);
+	}
+
+	bool handled = !This->isBrowserGesture ();
+	if(touchEventType == TouchEvent::kEnd)
+		This->isBrowserGesture (false);
+
+	// cancelling the touchstart of the first finger would rule out a pinch zoom for the whole sequence in some browsers,
+	// panning is suppressed by the touch-action of the content element instead
+	if(eventType == EMSCRIPTEN_EVENT_TOUCHSTART && numTouches < 2)
+		handled = false;
+
+	return handled;
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
+
+bool WasmWindow::hasMultiTouchGesture (const TouchEvent& event)
+{
+	for(int i = 0; i < event.touches.getTouchCount (); i++)
+	{
+		TouchID id = event.touches.getTouchInfo (i).id;
+		for(int type : {GestureEvent::kZoom, GestureEvent::kRotate})
+			if(Gesture* gesture = getTouchInputState ().getGesture (type, id))
+				if(!gesture->isDone ())
+					return true;
+	}
+	return false;
 }

@@ -1,4 +1,4 @@
-﻿//************************************************************************************************
+//************************************************************************************************
 //
 // This file is part of Crystal Class Library (R)
 // Copyright (c) 2026 CCL Software Licensing GmbH.
@@ -27,6 +27,9 @@
 #include "ccl/public/audio/iaudiotransport.h"
 
 namespace CCL {
+
+/** \addtogroup ccl_audio
+@{ */
 
 //************************************************************************************************
 // AudioWaveformView
@@ -84,6 +87,8 @@ protected:
 	void CCL_API onTransportDurationChanged (TSeconds duration) override;
 	void CCL_API onTransportTimeChanged (TSeconds time) override;
 };
+
+/** @} */
 
 } // namespace CCL
 

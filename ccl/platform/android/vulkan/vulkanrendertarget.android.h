@@ -1,7 +1,7 @@
 //************************************************************************************************
 //
 // This file is part of Crystal Class Library (R)
-// Copyright (c) 2025 CCL Software Licensing GmbH.
+// Copyright (c) 2026 CCL Software Licensing GmbH.
 // All Rights Reserved.
 //
 // Licensed for use under either:
@@ -48,6 +48,7 @@ protected:
 	bool pauseRendering;
 
 	Vector<VkCommandBuffer> commandBuffers;
+	Vector<VkFence> commandBufferFences;
 
 	bool initialize (ANativeWindow* window);
 	bool destroy ();

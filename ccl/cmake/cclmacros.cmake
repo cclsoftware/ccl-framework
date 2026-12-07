@@ -290,19 +290,19 @@ macro (ccl_add_extension_package target input)
 
 		set (sourcePath "${baseDir}/${packageName}")
 		ccl_file_glob (dependencies "${sourcePath}/*")
-		list (APPEND dependencies "${input}")
 		add_custom_command (OUTPUT "${outputFile}"
 			COMMAND ${cclpackage} -dest "${nativeDest}" -batch "${nativeInput}" -depfile "${nativeDepfile}"
 			COMMAND ${CMAKE_COMMAND} -E touch "${outputFile}"
-			DEPENDS ${dependencies} ${package_params_DEPENDENCIES} ${cclpackage_build}
+			DEPENDS ${dependencies} "${input}" ${package_params_DEPENDENCIES} ${cclpackage_build}
 			DEPFILE "${depfile}"
 			WORKING_DIRECTORY ${baseDir}
 			VERBATIM USES_TERMINAL
 		)
 		add_custom_target (${package_target} DEPENDS ${outputFile})
 
-		target_sources (${package_target} PRIVATE ${dependencies})
+		target_sources (${package_target} PRIVATE ${dependencies} "${input}")
 		source_group (TREE "${sourcePath}" PREFIX "extension" FILES ${dependencies})
+		source_group ("extension" FILES "${input}")
 		set_target_properties (${package_target} PROPERTIES USE_FOLDERS ON FOLDER extensions)
 
 	endif ()

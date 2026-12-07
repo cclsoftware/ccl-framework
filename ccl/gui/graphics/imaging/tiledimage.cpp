@@ -106,7 +106,7 @@ void TiledImage::setMethod (TileMethod method)
 
 Image::ImageType CCL_API TiledImage::getType () const
 {
-	return kMultiple;
+	return sourceImage ? sourceImage->getType () : kScalable;
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////

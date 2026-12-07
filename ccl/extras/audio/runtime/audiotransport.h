@@ -1,4 +1,4 @@
-﻿//************************************************************************************************
+//************************************************************************************************
 //
 // This file is part of Crystal Class Library (R)
 // Copyright (c) 2026 CCL Software Licensing GmbH.
@@ -27,6 +27,9 @@
 #include "ccl/public/audio/iaudiotransport.h"
 
 namespace CCL {
+
+/** \addtogroup ccl_audio
+@{ */
 
 //************************************************************************************************
 // AudioTransport
@@ -91,6 +94,8 @@ protected:
 	// IdleClient
 	void onIdleTimer () override;
 };
+
+/** @} */
 
 } // namespace CCL
 

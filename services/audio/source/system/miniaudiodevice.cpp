@@ -378,7 +378,7 @@ tresult CCL_API MiniAudioDevice::getBlockSizeRange (AudioBlockSizeRange& range) 
 		// ScriptProcessorNode fallback (runs on the main thread): miniaudio forces the period to a power of two in [256, 16384]
 		range.minBlockSize = 256;
 		range.maxBlockSize = 16384;
-		range.preferredBlockSize = 1024;
+		range.preferredBlockSize = 512;
 		range.step = AudioBlockSizeRange::kStepPowerOfTwo;
 		#endif
 		break;

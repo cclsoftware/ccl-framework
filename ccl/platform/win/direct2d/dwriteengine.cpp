@@ -1074,7 +1074,11 @@ tresult CCL_API DWTextLayout::hitTest (int& textIndex, PointF& position) const
 	BOOL isInside = false;
 	HRESULT hr = layout->HitTestPoint (position.x, position.y, &isTrailingHit, &isInside, &hitTestMetrics);
 
-	if(!isInside && hitTestMetrics.top > position.y)
+	DWRITE_TEXT_METRICS textMetrics = {};
+	layout->GetMetrics (&textMetrics);
+
+	// near line boundaries the top reported for the hit position can lie below the point
+	if(!isInside && position.y < textMetrics.top)
 		textIndex = 0;
 	else
 	{
@@ -1131,11 +1135,45 @@ tresult CCL_API DWTextLayout::getTextBounds (IMutableRegion& bounds, const Range
 	ComPtr<IDWriteTextFormat> textFormat = DWriteEngine::instance ().createCachedTextFormatAndFont (dwFont, getFont ());
 	float endOfLineIndicatorWidth = ccl_max (textFormat->GetFontSize () / 6.f, 2.f);
 
+	DWRITE_LINE_SPACING_METHOD lineSpacingMethod = DWRITE_LINE_SPACING_METHOD_DEFAULT;
+	FLOAT lineSpacing = 0.f;
+	FLOAT baselineSpacing = 0.f;
+	layout->GetLineSpacing (&lineSpacingMethod, &lineSpacing, &baselineSpacing);
+
+	UINT32 lineCount = 0;
+	bool hasProportionalLineSpacing = lineSpacingMethod == DWRITE_LINE_SPACING_METHOD_PROPORTIONAL && lineSpacing > 0.f && baselineSpacing > 0.f;
+	if(hasProportionalLineSpacing && layout->GetLineMetrics (nullptr, 0, &lineCount) != E_NOT_SUFFICIENT_BUFFER)
+		lineCount = 0;
+
+	DWRITE_LINE_METRICS* lineMetrics = lineCount > 0 ? NEW DWRITE_LINE_METRICS[lineCount] : nullptr;
+	VectorDeleter<DWRITE_LINE_METRICS> lineMetricsDeleter (lineMetrics);
+	if(lineMetrics && FAILED (layout->GetLineMetrics (lineMetrics, lineCount, &lineCount)))
+		lineCount = 0;
+
+	UINT32 lineIndex = 0;
+	UINT32 lineStart = 0;
 	for(int i = 0; i < count; i++)
 	{
+		float top = metrics[i].top;
+		float bottom = metrics[i].top + metrics[i].height;
+
+		while(lineIndex + 1 < lineCount && metrics[i].textPosition >= lineStart + lineMetrics[lineIndex].length)
+		{
+			lineStart += lineMetrics[lineIndex].length;
+			lineIndex++;
+		}
+
+		// proportional line spacing scales line height and baseline, reduce the bounds to the unscaled line at the same baseline
+		if(lineIndex < lineCount)
+		{
+			const DWRITE_LINE_METRICS& line = lineMetrics[lineIndex];
+			top += line.baseline - line.baseline / baselineSpacing;
+			bottom = top + line.height / lineSpacing;
+		}
+
 		int lastPosition = metrics[i].textPosition + metrics[i].length - 1;
 		bool isEndOfLine = lastPosition < text.length () && (text[lastPosition] == '\r' || text[lastPosition] == '\n');
-		bounds.addRect (Rect (ccl_to_int (metrics[i].left), ccl_to_int (metrics[i].top), ccl_to_int (metrics[i].left + metrics[i].width + (isEndOfLine ? endOfLineIndicatorWidth : 0)), ccl_to_int (metrics[i].top + metrics[i].height)));
+		bounds.addRect (Rect (ccl_to_int (metrics[i].left), ccl_to_int (top), ccl_to_int (metrics[i].left + metrics[i].width + (isEndOfLine ? endOfLineIndicatorWidth : 0)), ccl_to_int (bottom)));
 	}
 
 	return kResultOk;

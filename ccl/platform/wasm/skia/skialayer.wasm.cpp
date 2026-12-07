@@ -220,9 +220,11 @@ bool WasmSkiaLayerRenderTarget::resize (RectRef size)
 	textureImage = SkImages::BorrowTextureFrom (windowCanvas->recordingContext (), backendTexture, kBottomLeft_GrSurfaceOrigin, kRGBA_8888_SkColorType, kPremul_SkAlphaType, nullptr);
 	if(textureImage == nullptr)
 	{
-		CCL_WARN ("Failed to create a Skia image from a layer texture\n", 0);
+		CCL_WARN ("Failed to create a Skia image from a layer texture\n", 0)
 		return false;
 	}
+
+	surface->getCanvas ()->scale (scaleFactor, scaleFactor); // the texture has pixel size, layer content is drawn in points
 
 	return true;
 }
@@ -279,9 +281,8 @@ bool WasmSkiaLayerRenderTarget::present (SkSurface* targetSurface)
 	PixelRectF srcInPixel (updateRect, scaleFactor);
 	SkRect skSrc;
 	SkiaDevice::toSkRect (skSrc, srcInPixel);
-	PixelRectF dstInPixel (updateRect, scaleFactor);
 	SkRect skDst;
-	SkiaDevice::toSkRect (skDst, dstInPixel);
+	SkiaDevice::toSkRect (skDst, updateRect); // the target canvas is already scaled
 	
 	SkCanvas::SrcRectConstraint constraint = SkCanvas::kFast_SrcRectConstraint;
 	SkSamplingOptions samplingOptions (SkFilterMode::kLinear, SkMipmapMode::kLinear);
@@ -425,7 +426,6 @@ void WasmSkiaLayer::onFrame (SkSurface* targetSurface)
 	if(!contentRect.isEmpty ())
 	{
 		drawContent ();
-		renderTarget.setScaleFactor (contentScaleFactor);
 		if(renderTarget.present (targetSurface))
 			needCanvasUpdate = false;
 	}
@@ -469,17 +469,20 @@ void WasmSkiaLayer::drawContent ()
 	if(windowCanvas == nullptr)
 		return;
 
+	// a scale factor change doesn't mark image content dirty, but its texture needs to be recreated anyway
+	PixelRect sizeInPixel (contentRect.getSize (), contentScaleFactor);
+	if(renderTarget.getSize () != sizeInPixel || renderTarget.getScaleFactor () != contentScaleFactor)
+	{
+		renderTarget.setScaleFactor (contentScaleFactor);
+		renderTarget.resize (sizeInPixel);
+		dirtyRect = contentRect.getSize ();
+	}
+
 	if(dirtyRect.isEmpty () && !needCanvasUpdate)
 		return;
 
 	if(!dirtyRect.isEmpty ())
 	{
-		if(renderTarget.getSize () != contentRect.getSize ())
-		{
-			renderTarget.resize (contentRect.getSize ());
-			dirtyRect = contentRect.getSize ();
-		}
-
 		SkiaScopedGraphicsDevice nativeDevice (renderTarget, *renderTarget.asUnknown ());
 		
 		GraphicsDevice graphics;
